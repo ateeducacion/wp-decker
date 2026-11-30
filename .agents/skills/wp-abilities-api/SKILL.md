@@ -5,7 +5,7 @@ metadata:
     github-path: skills/wp-abilities-api
     github-ref: refs/heads/trunk
     github-repo: https://github.com/WordPress/agent-skills
-    github-tree-sha: 2db7efbba7b41b8763bc3656093ce6743388044e
+    github-tree-sha: 053d01a71779a7848f18fbaa9f4f5930b6a58ca4
 name: wp-abilities-api
 ---
 # WP Abilities API
