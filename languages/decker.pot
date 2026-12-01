@@ -1737,8 +1737,5 @@ msgstr ""
 msgid "Test Notification"
 msgstr ""
 
-msgid "Help"
-msgstr ""
-
 msgid "Logout"
 msgstr ""
