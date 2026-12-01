@@ -1742,8 +1742,5 @@ msgstr "Mi Perfil"
 msgid "Test Notification"
 msgstr "Notificación de la prueba"
 
-msgid "Help"
-msgstr "Ayuda"
-
 msgid "Logout"
 msgstr "Cerrar Sesión"
