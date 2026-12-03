@@ -1744,3 +1744,6 @@ msgstr "Notificación de la prueba"
 
 msgid "Logout"
 msgstr "Cerrar Sesión"
+
+msgid "Save and close"
+msgstr "Guardar y cerrar"
