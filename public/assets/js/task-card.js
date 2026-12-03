@@ -122,14 +122,38 @@
         ).forEach((button) => {
             button.disabled = true;
         });
-        const saveButton = context.querySelector('#save-task');
-        if (saveButton) {
-            saveButton.disabled = true;
-        }
+        context.querySelectorAll('#save-task, #save-and-close-task').forEach((button) => {
+            button.disabled = true;
+        });
         const saveDropdown = context.querySelector('#save-task-dropdown');
         if (saveDropdown) {
             saveDropdown.disabled = true;
         }
+    }
+
+    /**
+     * Decide what the card does after a successful save.
+     *
+     * Save keeps the card open; Save and close closes the modal. A new task
+     * shown in the modal is reloaded in place with its new ID, so attachments
+     * can be added straight away; on the full-page view it navigates to the
+     * task's permalink instead.
+     *
+     * @param {boolean} inModal - Whether the card is shown inside the modal.
+     * @param {boolean} closeAfterSave - Whether Save and close was used.
+     * @param {string} currentId - The task ID the form was saved with.
+     * @param {string} savedId - The task ID returned by the server.
+     * @return {{type: string, taskId?: string}} The outcome to apply.
+     */
+    function resolveSaveOutcome(inModal, closeAfterSave, currentId, savedId) {
+        if (inModal && closeAfterSave) {
+            return { type: 'close' };
+        }
+        const isNewTask = !!savedId && (!currentId || currentId === '0' || currentId !== savedId);
+        if (isNewTask) {
+            return { type: inModal ? 'reload-card' : 'navigate', taskId: savedId };
+        }
+        return { type: 'stay' };
     }
 
     /**
@@ -408,10 +432,9 @@
             return;
         }
         window.deckerHasUnsavedChanges = true;
-        const saveButton = context.querySelector('#save-task');
-        if (saveButton) {
-            saveButton.disabled = false;
-        }
+        context.querySelectorAll('#save-task, #save-and-close-task').forEach((button) => {
+            button.disabled = false;
+        });
         showTodayCheckbox(context);
     }
 
@@ -1099,7 +1122,12 @@
             taskTodayCheckbox.addEventListener('change', handleTaskTodayChange);
         }
 
-        const saveButton = context.querySelector('#save-task');
+        // Save and close only makes sense inside the modal: the full-page view
+        // has nothing to close, so it keeps the single Save button.
+        const saveAndCloseButton = context.querySelector('#save-and-close-task');
+        if (saveAndCloseButton && saveAndCloseButton.closest('.task-modal')) {
+            saveAndCloseButton.hidden = false;
+        }
 
         // Canonical dirty transition: shared-field edits switch the card from the
         // quick-action mode to the normal checkbox + full-save mode. 'task-today'
@@ -1408,8 +1436,13 @@
         }
     }
 
-    // Function to submit the form via AJAX
-    function sendFormByAjax(event) {
+    /**
+     * Submit the task form via AJAX.
+     *
+     * @param {Event} event - The click event of a save button.
+     * @param {boolean} [closeAfterSave=false] - Close the modal after saving.
+     */
+    function sendFormByAjax(event, closeAfterSave = false) {
         event.preventDefault();
 
         const form = document.getElementById('task-form'); // Fallback
@@ -1455,11 +1488,10 @@
         };
 
         // Disable save controls to prevent duplicate submissions
-        const saveButton = document.getElementById('save-task');
         const saveDropdown = document.getElementById('save-task-dropdown');
-        if (saveButton) {
-            saveButton.disabled = true;
-        }
+        document.querySelectorAll('#save-task, #save-and-close-task').forEach((button) => {
+            button.disabled = true;
+        });
         if (saveDropdown) {
             saveDropdown.disabled = true;
         }
@@ -1505,7 +1537,13 @@
                     });
                 }
                 const modalElement = document.querySelector('.task-modal.show'); // Selects the open modal, or null if not in a modal
-                if (modalElement) {
+                const savedId = response.data && response.data.task_id
+                    ? String(response.data.task_id)
+                    : '';
+                const currentId = formData.task_id ? String(formData.task_id) : '';
+                const outcome = resolveSaveOutcome(!!modalElement, closeAfterSave, currentId, savedId);
+
+                if (outcome.type === 'close') {
                     var modalInstance = bootstrap.Modal.getInstance(modalElement);
                     if (modalInstance) {
                         modalInstance.hide();
@@ -1516,23 +1554,31 @@
                     return;
                 }
 
+                if (modalElement) {
+                    // The board behind the modal is stale now: refresh it when
+                    // the card is closed (see task-modal.js).
+                    window.deckerTaskSavedInSession = true;
+                }
+
+                if (outcome.type === 'reload-card') {
+                    // A new task gets its ID (and attachments) without closing.
+                    reloadTaskCard(outcome.taskId);
+                    return;
+                }
+
                 // Full-page view: only navigate when this save created a new
                 // task. Reloading an existing card would fire pagehide and
                 // release the edit lock; the server also invalidates stale
                 // sessions via lock generation, but staying put avoids the race.
-                const savedId = response.data && response.data.task_id
-                    ? String(response.data.task_id)
-                    : '';
-                const currentId = formData.task_id ? String(formData.task_id) : '';
-                if (savedId && (!currentId || currentId === '0' || currentId !== savedId)) {
-                    window.location.href = `${homeUrl}?decker_page=task&id=${savedId}`;
+                if (outcome.type === 'navigate') {
+                    window.location.href = `${homeUrl}?decker_page=task&id=${outcome.taskId}`;
                     return;
                 }
 
                 // Return to pristine mode: keep Save disabled until the next edit.
-                if (saveButton) {
-                    saveButton.disabled = true;
-                }
+                document.querySelectorAll('#save-task, #save-and-close-task').forEach((button) => {
+                    button.disabled = true;
+                });
                 if (saveDropdown) {
                     // Existing-task split actions stay available (archive, etc.).
                     saveDropdown.disabled = false;
@@ -1558,9 +1604,9 @@
                 console.error(strings.server_response_error);
                 alert(strings.an_error_occurred_saving_task);
             }
-            if (saveButton) {
-                saveButton.disabled = false;
-            }
+            document.querySelectorAll('#save-task, #save-and-close-task').forEach((button) => {
+                button.disabled = false;
+            });
             if (saveDropdown) {
                 saveDropdown.disabled = false;
             }
@@ -1570,9 +1616,9 @@
             taskSaveInFlight = false;
             console.error(strings.request_error);
             alert(strings.error_saving_task);
-            if (saveButton) {
-                saveButton.disabled = false;
-            }
+            document.querySelectorAll('#save-task, #save-and-close-task').forEach((button) => {
+                button.disabled = false;
+            });
             if (saveDropdown) {
                 saveDropdown.disabled = false;
             }

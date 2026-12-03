@@ -1710,6 +1710,9 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
+msgid "Save and close"
+msgstr ""
+
 msgid "Toggle Dropdown"
 msgstr ""
 
