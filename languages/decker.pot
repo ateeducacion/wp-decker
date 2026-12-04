@@ -1707,6 +1707,9 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
+msgid "Save and close"
+msgstr ""
+
 msgid "Toggle Dropdown"
 msgstr ""
 
@@ -1732,9 +1735,6 @@ msgid "My Profile"
 msgstr ""
 
 msgid "Test Notification"
-msgstr ""
-
-msgid "Help"
 msgstr ""
 
 msgid "Logout"

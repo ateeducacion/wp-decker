@@ -770,6 +770,9 @@ foreach ( $user_dates as $user_id => $dates ) {
 			<button type="submit" class="btn btn-primary" id="save-task" onclick="sendFormByAjax(event);" disabled>
 				<i class="ri-save-line"></i> <?php esc_html_e( 'Save', 'decker' ); ?>
 			</button>
+			<button type="button" class="btn btn-primary" id="save-and-close-task" onclick="sendFormByAjax(event, true);" disabled hidden>
+				<i class="ri-save-3-line"></i> <?php esc_html_e( 'Save and close', 'decker' ); ?>
+			</button>
 			<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split dropup" id="save-task-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" <?php disabled( 0 == $task_id ); ?>>
 				<span class="visually-hidden"><?php esc_html_e( 'Toggle Dropdown', 'decker' ); ?></span>
 			</button>

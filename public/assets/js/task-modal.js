@@ -171,9 +171,11 @@ document.addEventListener('DOMContentLoaded', function () {
         // Subtask edits do the same: the card's chips, its counter and the
         // faces on them are rendered by PHP, so the board behind the modal is
         // stale the moment one changes.
-        if (window.deckerTodayChangedInSession || window.deckerSubtasksChangedInSession) {
+        // Saving with Save (which keeps the card open) leaves it stale as well.
+        if (window.deckerTodayChangedInSession || window.deckerSubtasksChangedInSession || window.deckerTaskSavedInSession) {
             window.deckerTodayChangedInSession = false;
             window.deckerSubtasksChangedInSession = false;
+            window.deckerTaskSavedInSession = false;
             window.location.reload();
         }
     });
