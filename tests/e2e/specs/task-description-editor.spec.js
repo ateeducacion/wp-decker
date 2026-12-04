@@ -34,7 +34,8 @@ async function saved( page ) {
 			resolve( body );
 		};
 		await page.route( '**/admin-ajax.php*', capture );
-		await page.locator( '#save-task' ).click();
+		// Save and close: Save alone keeps the modal open since #387.
+		await page.locator( '#save-and-close-task' ).click();
 		const body = await result;
 		expect( body.success ).toBe( true );
 		expect( body.data.success ).toBe( true );
