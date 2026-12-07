@@ -82,6 +82,16 @@ class DeckerTest extends Decker_Test_Base {
 		wp_set_current_user( 0 );
 	}
 
+	/**
+	 * Quill stores list indentation as a ql-indent-N class on the <li>;
+	 * sanitizing must keep it or nested checklists flatten on save (#389).
+	 */
+	public function test_allowed_tags_keep_list_item_indentation() {
+		$html = '<ol><li data-list="unchecked">Parent</li><li data-list="unchecked" class="ql-indent-1">Child</li></ol>';
+
+		$this->assertSame( $html, wp_kses( $html, Decker::get_allowed_tags() ) );
+	}
+
 	public function tear_down() {
                // Clean up data
 		wp_delete_user( $this->admin_user_id );

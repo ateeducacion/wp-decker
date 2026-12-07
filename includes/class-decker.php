@@ -401,6 +401,7 @@ class Decker {
 			'ul' => array(),
 			'ol' => array(),
 			'li' => array(
+				'class' => array(), // Quill's ql-indent-N keeps nested list levels.
 				'data-list' => array(),
 			),
 			'table' => array(
