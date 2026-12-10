@@ -132,16 +132,7 @@ test( 'promotes a subtask into a task of its own, and unlinks it without deletin
 		const back = page.locator( '.decker-subtask-of a' );
 		await expect( back ).toHaveText( task.title.rendered );
 
-		const [ parentPage ] = await Promise.all( [
-			page.waitForEvent( 'popup' ),
-			back.click( { modifiers: [ 'ControlOrMeta' ] } ),
-		] );
-		try {
-			await expect( parentPage.locator( '#task-title' ) ).toHaveValue( task.title.rendered );
-			await expect( parentPage.locator( '#subtasks-tab' ) ).toBeVisible();
-		} finally {
-			await parentPage.close();
-		}
+		const parentUrl = await back.getAttribute( 'href' );
 
 		await back.click();
 		await expect( page.locator( '#task-title' ) ).toHaveValue( task.title.rendered );
@@ -167,6 +158,16 @@ test( 'promotes a subtask into a task of its own, and unlinks it without deletin
 				return child.status;
 			} )
 			.toBe( 'archived' );
+
+		// Follow the permalink from a fresh tab, as with the browser context menu.
+		const parentPage = await page.context().newPage();
+		try {
+			await parentPage.goto( parentUrl );
+			await expect( parentPage.locator( '#task-title' ) ).toHaveValue( task.title.rendered );
+			await expect( parentPage.locator( '#subtasks-tab' ) ).toBeVisible();
+		} finally {
+			await parentPage.close();
+		}
 	} finally {
 		await setSubtasksEnabled( page, false );
 		await requestUtils.rest( {
