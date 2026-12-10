@@ -4,7 +4,7 @@
 
 Reviewed the current source layout at [soderlind/skills, ba09e3b](https://github.com/soderlind/skills/tree/ba09e3b76bfd779c218e07365ceff318b5bf6743). GitHub CLI 2.106.1 supports `gh skills install OWNER/REPO skills/NAME --dir .agents/skills` and can pin a reviewed revision. The previously tagged v1.4.1 tree does not contain two candidates, so an unpinned installation can inspect or retrieve different content.
 
-The upstream README declares MIT for all skills. The reviewed revision has no standalone license, MIT notice or copyright attribution to reproduce with a vendored copy. Redistribution was deferred pending a complete notice from upstream. No upstream scripts were run or vendored. The existing skill installation, Claude links and updater configuration were preserved.
+The upstream README declares MIT for all skills. The five packages were installed from the reviewed revision with `gh skills install --pin` and linked from the Claude skills directory. The [local MIT notice](../.agents/licenses/soderlind-skills-MIT.txt) records the upstream declaration. A [root license file and copyright notice](https://github.com/soderlind/skills/issues/21) were requested upstream. The updater recognizes the GitHub provenance and skips pinned versions. Review a new upstream revision, including its license notice, before changing these pins.
 
 | Candidate | Assessment |
 | --- | --- |
