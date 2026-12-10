@@ -90,16 +90,12 @@ class DeckerLabelsTest extends Decker_Test_Base {
 	public function test_subscriber_cannot_create_terms() {
 		wp_set_current_user( $this->subscriber );
 
-		// Attempt to create a term using the factory
-		$term = self::factory()->label->create_and_get(
-			array(
-				'name'  => 'Sprint 2',
-				'color' => '#33ff57',
-			)
-		);
+		$request = new WP_REST_Request( 'POST', '/wp/v2/labels' );
+		$request->set_param( 'name', 'Subscriber term' );
+		$response = rest_do_request( $request );
 
-		// Verify that creation fails
-		$this->assertWPError( $term, 'The term should not be created by a subscriber.' );
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertFalse( get_term_by( 'name', 'Subscriber term', 'decker_label' ) );
 
 		wp_set_current_user( 0 );
 	}

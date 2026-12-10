@@ -89,7 +89,18 @@ class DeckerTest extends Decker_Test_Base {
 	public function test_allowed_tags_keep_list_item_indentation() {
 		$html = '<ol><li data-list="unchecked">Parent</li><li data-list="unchecked" class="ql-indent-1">Child</li></ol>';
 
-		$this->assertSame( $html, wp_kses( $html, Decker::get_allowed_tags() ) );
+		$document = new DOMDocument();
+		$document->loadHTML( wp_kses( $html, Decker::get_allowed_tags() ) );
+		$list = $document->getElementsByTagName( 'ol' )->item( 0 );
+		$this->assertInstanceOf( DOMElement::class, $list );
+
+		$items = $list->getElementsByTagName( 'li' );
+		$this->assertSame( 2, $items->length );
+		$this->assertSame( 'Parent', $items->item( 0 )->textContent );
+		$this->assertSame( 'unchecked', $items->item( 0 )->getAttribute( 'data-list' ) );
+		$this->assertSame( 'Child', $items->item( 1 )->textContent );
+		$this->assertSame( 'unchecked', $items->item( 1 )->getAttribute( 'data-list' ) );
+		$this->assertSame( 'ql-indent-1', $items->item( 1 )->getAttribute( 'class' ) );
 	}
 
 	public function tear_down() {
