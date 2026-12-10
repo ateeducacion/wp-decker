@@ -7,7 +7,7 @@
  * @package Decker
  */
 
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 /* eslint-disable no-undef */
 
@@ -108,5 +108,30 @@ describe( 'agent-semantics enhance', () => {
 			new window.KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true, cancelable: true } )
 		);
 		expect( press ).not.toThrow();
+	} );
+
+	test( 'popover icon toggles once per activation key and ignores other keys', () => {
+		const toggle = vi.fn();
+		const getOrCreateInstance = vi.fn( () => ( { toggle } ) );
+		vi.stubGlobal( 'bootstrap', { Popover: { getOrCreateInstance } } );
+
+		try {
+			enhance( document );
+			enhance( document );
+			const icon = document.querySelector( 'i[data-bs-toggle="popover"]' );
+			const press = ( key ) => icon.dispatchEvent(
+				new window.KeyboardEvent( 'keydown', { key, bubbles: true, cancelable: true } )
+			);
+
+			expect( press( 'Tab' ) ).toBe( true );
+			expect( toggle ).not.toHaveBeenCalled();
+			expect( press( 'Enter' ) ).toBe( false );
+			expect( toggle ).toHaveBeenCalledTimes( 1 );
+			expect( press( ' ' ) ).toBe( false );
+			expect( toggle ).toHaveBeenCalledTimes( 2 );
+			expect( getOrCreateInstance ).toHaveBeenLastCalledWith( icon );
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	} );
 } );

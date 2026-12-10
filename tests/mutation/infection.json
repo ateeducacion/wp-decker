@@ -1,0 +1,6 @@
+{
+  "source": {"directories": ["../../includes"]},
+  "phpUnit": {"configDir": "../.."},
+  "testFramework": "phpunit",
+  "timeout": 20
+}
