@@ -362,11 +362,12 @@ class DeckerAdminSettingsTest extends Decker_Test_Base {
 	 * Lock-in: alert_message is filtered through wp_kses_post.
 	 */
 	public function test_settings_validate_alert_message_runs_wp_kses_post() {
-		$validated = $this->admin_settings->settings_validate(
-			array( 'alert_message' => '<script>alert(1)</script><strong>ok</strong>' )
-		);
+		$message   = '<script>alert(1)</script><strong>ok</strong>';
+		$validated = $this->admin_settings->settings_validate( array( 'alert_message' => $message ) );
 
-		$this->assertEquals( 'alert(1)<strong>ok</strong>', $validated['alert_message'] );
+		$this->assertSame( wp_kses_post( $message ), $validated['alert_message'] );
+		$this->assertStringNotContainsString( '<script', $validated['alert_message'] );
+		$this->assertStringContainsString( '<strong>ok</strong>', $validated['alert_message'] );
 		$this->assertEquals( '', $this->admin_settings->settings_validate( array() )['alert_message'] );
 	}
 
