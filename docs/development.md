@@ -186,6 +186,15 @@ For a targeted run, set `MUTATION_PHP_FILE` to an Infection source filter and `M
 
 Reports live under `artifacts/mutation/` and are excluded from Git and plugin packaging. The manual [workflow](../.github/workflows/mutation.yml) uploads the JSON reports independently of pull request CI. Compare clean runs with the same scope. Count only test kills as kills, and track timeouts, runtime errors and uncovered mutants independently. There is no score threshold. A red baseline or zero generated mutants invalidates the run.
 
+### Pilot baseline
+
+| Scope | Overall | Covered | Killed | Survived | Uncovered | Timeouts | Errors | Engine time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PHP task-lock state | 70.0% | 70.0% | 70 | 30 | 0 | 0 | 0 | 3m 56s |
+| JS browser semantics | 62.2% | 67.2% | 92 | 26 | 11 | 0 | 19 | 48s |
+
+Overall is kills divided by generated mutants. Covered excludes uncovered mutants from the denominator. The JS engine displays 71.32% overall and 77.97% covered because it excludes runtime errors. This table retains them in the denominator and counts only test kills. The initial runs recorded 68 PHP kills and 72 JS kills. The added assertions cover a released lock's ownership and the existing keyboard activation contract. Timing varies with the Docker and Node environments.
+
 ## Acceptance criteria and browser tests
 
 Use the issue as the source for acceptance criteria. For a reported behavior, record the actor, action and observable outcome and link the existing Playwright test or the focused test added to `tests/e2e/specs`. Add a new scenario when the issue names an outcome the suite does not assert. Use the existing auth fixtures and `make test-e2e`.
