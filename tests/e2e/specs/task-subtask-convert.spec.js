@@ -119,14 +119,33 @@ test( 'promotes a subtask into a task of its own, and unlinks it without deletin
 			.getAttribute( 'href' );
 		childId = new URL( childUrl, page.url() ).searchParams.get( 'id' );
 
-		// The task it became says which list it came out of, and links back.
+		// Follow the parent link inside a modal on the board.
+		await page.goto( `/?decker_page=board&slug=${ board.slug }` );
+		await page.locator( `h5 a[data-task-id="${ childId }"]` ).click();
+		const modal = page.locator( '#task-modal' );
+		await modal.locator( '[data-decker-parent-task]' ).click();
+		await expect( modal.locator( '#task-title' ) ).toHaveValue( task.title.rendered );
+		await expect( modal.locator( '#subtasks-tab' ) ).toBeVisible();
+
+		// The same link is a regular permalink on the standalone card.
 		await page.goto( `/?decker_page=task&id=${ childId }` );
 		const back = page.locator( '.decker-subtask-of a' );
 		await expect( back ).toHaveText( task.title.rendered );
-		await expect( back ).toHaveAttribute( 'href', new RegExp( `id=${ task.id }` ) );
 
-		await page.goto( `/?decker_page=task&id=${ task.id }` );
-		await page.locator( 'a[href="#subtasks-tab"]' ).click();
+		const [ parentPage ] = await Promise.all( [
+			page.waitForEvent( 'popup' ),
+			back.click( { modifiers: [ 'ControlOrMeta' ] } ),
+		] );
+		try {
+			await expect( parentPage.locator( '#task-title' ) ).toHaveValue( task.title.rendered );
+			await expect( parentPage.locator( '#subtasks-tab' ) ).toBeVisible();
+		} finally {
+			await parentPage.close();
+		}
+
+		await back.click();
+		await expect( page.locator( '#task-title' ) ).toHaveValue( task.title.rendered );
+		await expect( page.locator( '#subtasks-tab' ) ).toBeVisible();
 
 		// Taking a promoted row off the list is an unlink, and archiving the
 		// task it became is the opt-in on that same question.

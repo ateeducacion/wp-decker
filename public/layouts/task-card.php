@@ -176,8 +176,7 @@ require_once __DIR__ . '/partials/task-comments.php';
 		<i class="ri-corner-down-right-line me-1"></i>
 		<?php esc_html_e( 'Subtask of', 'decker' ); ?>
 		<a href="<?php echo esc_url( $parent_task_url ); ?>"
-			data-bs-toggle="modal"
-			data-bs-target="#task-modal"
+			data-decker-parent-task
 			data-task-id="<?php echo esc_attr( $parent_task_id ); ?>"
 			data-decker-open-tab="subtasks"><?php echo esc_html( get_the_title( $parent_task_id ) ); ?></a>
 	</p>
