@@ -103,11 +103,12 @@ class DeckerBoardsTest extends Decker_Test_Base {
 	public function test_subscriber_cannot_create_terms() {
 		wp_set_current_user( $this->subscriber );
 
-		// Attempt to create a term.
-		$term = self::factory()->board->create_and_get( array( 'name' => 'Sprint 2' ) );
+		$request = new WP_REST_Request( 'POST', '/wp/v2/decker_board' );
+		$request->set_param( 'name', 'Subscriber term' );
+		$response = rest_do_request( $request );
 
-		// Verify that creation fails.
-		$this->assertWPError( $term, 'The term should not be created by a subscriber.' );
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertFalse( get_term_by( 'name', 'Subscriber term', 'decker_board' ) );
 
 		wp_set_current_user( 0 );
 	}

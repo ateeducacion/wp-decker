@@ -126,6 +126,7 @@ class DeckerPublicPageDispatchTest extends Decker_Test_Base {
 	 * A plain permalink promotes decker_task into the page and id query vars.
 	 */
 	public function test_plain_task_permalink_sets_the_page_and_id() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$board_id = self::factory()->board->create();
 		$task_id  = self::factory()->task->create( array( 'board' => $board_id ) );
 
