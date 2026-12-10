@@ -23,6 +23,8 @@ WordPress 6.1 and PHP 8.3. Keep `decker.php` as bootstrap, with domain classes i
 - PHP: `make lint`, `make test`; do not replace `.phpcs.xml.dist` with a generic
   standard. Current source uses tabs; PHPCS is authoritative over stale editor hints.
 - JS: `npm run test:js`; browser behavior: `make test-e2e`.
+- Mutation pilot: `make test-mutation`. See [development](docs/development.md) for Xdebug setup and scoped runs.
+- [Architecture](docs/architecture.md) maps components and authorization boundaries.
 - Before pushing: run `make lint`, `make test` and `make check-untranslated`.
 - Changed strings require the POT, Spanish PO and compiled catalogs in the same
   commit. PHPUnit does not catch untranslated strings.

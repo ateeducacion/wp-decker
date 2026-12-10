@@ -27,6 +27,7 @@ It provides a Kanban board interface with a unique priority system for managing 
 - [Installation](installation.md)
 - [Configuration](configuration.md)
 - [User Guide](user-guide.md)
+- [Architecture](architecture.md)
 - [Development](development.md)
 
 ## Support

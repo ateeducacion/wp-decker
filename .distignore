@@ -55,6 +55,7 @@
 
 # Tests and everything they write
 /artifacts
+/.playwright-mcp
 /private
 /tests
 
@@ -66,6 +67,7 @@
 # Repository documentation. readme.txt is the user-facing one and does ship.
 /blueprint.json
 /CODE_OF_CONDUCT.md
+/CONTRIBUTING.md
 /CONVENTIONS.md
 /docs
 /README.md

@@ -166,3 +166,31 @@ Run with `make test`.
 2. Make your changes following the coding standards and translation rules.
 3. Run `make check`.
 4. Open a Pull Request.
+
+## Mutation testing
+
+See [tooling assessments](development-assessments.md) for skill provenance, licensing and browser dependencies.
+
+The pilot uses Infection on task-lock state through the existing WordPress integration bootstrap and Stryker on the browser semantics module through the existing Vitest configuration. From an installed checkout:
+
+```sh
+make up WP_ENV_FLAGS=--xdebug=coverage
+make test-mutation
+make test-mutation-php
+make test-mutation-js
+```
+
+The PHP target verifies a pinned Infection PHAR before execution. Keeping it outside the Composer dependency graph preserves the PHPUnit and WordPress test packages. Xdebug uses the same coverage mode as PHP CI. PCOV would need a separate extension in the container and is unnecessary for this pilot. The PHPUnit configuration declares the schema used by the locked PHPUnit 9 runner. Run one PHP mutation session per wp-env stack because integration workers share its database.
+
+For a targeted run, set `MUTATION_PHP_FILE` to an Infection source filter and `MUTATION_PHP_TEST` to its PHPUnit test filter. For JS, pass `MUTATION_JS_ARGS='--mutate public/assets/js/agent-semantics.js:54-62'` or another directly imported source range. Avoid targeting generated assets, WordPress core or dependencies. Tests that evaluate extracted source text need separate validation before inclusion.
+
+Reports live under `artifacts/mutation/` and are excluded from Git and plugin packaging. The manual [workflow](../.github/workflows/mutation.yml) uploads the JSON reports independently of pull request CI. Compare clean runs with the same scope. Count only test kills as kills, and track timeouts, runtime errors and uncovered mutants independently. There is no score threshold. A red baseline or zero generated mutants invalidates the run.
+
+## Acceptance criteria and browser tests
+
+Use the issue as the source for acceptance criteria. For a reported behavior, record the actor, action and observable outcome and link the existing Playwright test or the focused test added to `tests/e2e/specs`. Add a new scenario when the issue names an outcome the suite does not assert. Use the existing auth fixtures and `make test-e2e`.
+
+| Evidence | Observable criterion | Automated evidence |
+| --- | --- | --- |
+| [Edit concurrency ADR](adr/001-task-edit-concurrency.md) | A second editor sees the lock and can take over. The original editor sees that their session is stale and cannot save. | [Task locking spec](../tests/e2e/specs/task-locking.spec.js), “user B is blocked, takes over, and user A can no longer save” |
+| [Edit concurrency ADR](adr/001-task-edit-concurrency.md) | A user can edit a card with no active lock. | [Task locking spec](../tests/e2e/specs/task-locking.spec.js), “a fresh user can edit a card with no active lock” |
