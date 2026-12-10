@@ -4,7 +4,7 @@
   bootstrap="tests/bootstrap.php"
   backupGlobals="false"
   colors="true"
-  xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd">
+  xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.6/phpunit.xsd">
   <coverage>
     <include>
       <directory suffix=".php">admin</directory>

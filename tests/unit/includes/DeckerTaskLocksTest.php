@@ -603,6 +603,18 @@ class DeckerTaskLocksTest extends Decker_Test_Base {
 	}
 
 	/**
+	 * A retained generation token does not make a released lock active.
+	 */
+	public function test_released_generation_has_no_lock_owner() {
+		$info = $this->locks->acquire_lock( $this->task_id, $this->user_a );
+		$this->assertTrue( $this->locks->release_lock( $this->task_id, $this->user_a, $info['generation'] ) );
+
+		$state = new Decker_Task_Lock_State();
+		$this->assertSame( $info['generation'], $state->generation( $this->task_id ) );
+		$this->assertFalse( $state->owned_by( $state->read( $this->task_id ), $this->user_a, $info['generation'] ) );
+	}
+
+	/**
 	 * When the Decker state is released (inactive), a native `_edit_lock` set
 	 * afterwards (for example from the wp-admin editor) is still respected.
 	 */
