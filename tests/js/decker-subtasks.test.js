@@ -854,6 +854,43 @@ describe( 'subtask pane', () => {
 		).toEqual( [ 'First', 'Second' ] );
 	} );
 
+	test( 'a title the server trims does not rebuild the row being typed in', async () => {
+		// The server trims titles, so a pause after a space between words
+		// comes back different. Rebuilding the rows then dropped the focus
+		// and scrolled a long list away from the cursor.
+		global.fetch = vi.fn( ( url, options ) => {
+			const items = JSON.parse( options.body ).items.map( ( entry ) => ( {
+				...entry,
+				title: entry.title.trim(),
+			} ) );
+			return Promise.resolve( {
+				ok: true,
+				json: () => Promise.resolve( { success: true, items } ),
+			} );
+		} );
+
+		vi.useFakeTimers();
+		const context = renderCard( [ item(), item( { id: 2, title: 'Other' } ) ] );
+		window.deckerInitSubtasks( context );
+
+		const title = context.querySelector( '.decker-subtask-title' );
+		title.focus();
+		title.value = 'Step two ';
+		title.dispatchEvent( new window.Event( 'input' ) );
+		await vi.advanceTimersByTimeAsync( 600 );
+
+		expect( global.fetch ).toHaveBeenCalledTimes( 1 );
+		expect( title.isConnected ).toBe( true );
+		expect( document.activeElement ).toBe( title );
+		expect( title.value ).toBe( 'Step two ' );
+
+		// What is typed next still reaches the list the next write sends.
+		title.value = 'Step two more';
+		title.dispatchEvent( new window.Event( 'input' ) );
+		await vi.advanceTimersByTimeAsync( 600 );
+		expect( lastBody().items[ 0 ].title ).toBe( 'Step two more' );
+	} );
+
 	test( 'typing a title is debounced into a single write', async () => {
 		const context = renderCard( [ item() ] );
 		window.deckerInitSubtasks( context );
