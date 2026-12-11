@@ -1157,7 +1157,7 @@
                         // then would drop the focus from the field being typed
                         // in and scroll a long list away from it.
                         this.adoptTitles(stored);
-                    } else if (JSON.stringify(stored) !== JSON.stringify(this.items)) {
+                    } else {
                         this.items = stored;
                         this.renderAll();
                     }
@@ -1197,7 +1197,7 @@
          * @param {Array} stored The list the server stored.
          */
         adoptTitles: function (stored) {
-            const rows = this.listEl ? this.listEl.querySelectorAll('.decker-subtask-row') : [];
+            const rows = this.root.querySelectorAll('.decker-subtask-row');
 
             this.items.forEach(function (local, index) {
                 local.title = stored[index].title;
