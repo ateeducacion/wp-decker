@@ -1151,7 +1151,13 @@
                     window.deckerSubtasksChangedInSession = true;
 
                     const stored = result.data.items;
-                    if (JSON.stringify(stored) !== JSON.stringify(this.items)) {
+                    if (this.onlyTitlesDiffer(stored)) {
+                        // The server trims titles, so a pause after the space
+                        // between two words comes back different. Rebuilding
+                        // then would drop the focus from the field being typed
+                        // in and scroll a long list away from it.
+                        this.adoptTitles(stored);
+                    } else {
                         this.items = stored;
                         this.renderAll();
                     }
@@ -1163,6 +1169,44 @@
                     this.reportFailure(null);
                     return false;
                 }.bind(this));
+        },
+
+        /**
+         * Whether a stored list matches the local one in everything but titles.
+         *
+         * @param {Array} stored The list the server stored.
+         * @return {boolean} Whether only titles differ.
+         */
+        onlyTitlesDiffer: function (stored) {
+            const untitled = function (list) {
+                return JSON.stringify(list.map(function (entry) {
+                    return Object.assign({}, entry, { title: '' });
+                }));
+            };
+
+            return Array.isArray(stored) && untitled(stored) === untitled(this.items);
+        },
+
+        /**
+         * Take the stored titles without rebuilding the rows.
+         *
+         * The item objects are kept, since each row's listeners write to them.
+         * The field being typed in keeps its text: the next keystroke sends it
+         * again anyway.
+         *
+         * @param {Array} stored The list the server stored.
+         */
+        adoptTitles: function (stored) {
+            const rows = this.root.querySelectorAll('.decker-subtask-row');
+
+            this.items.forEach(function (local, index) {
+                local.title = stored[index].title;
+
+                const field = rows[index] && rows[index].querySelector('input.decker-subtask-title');
+                if (field && field !== document.activeElement) {
+                    field.value = local.title;
+                }
+            });
         },
 
         /**
