@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2024-08-08T12:46:52+00:00\n"
-"PO-Revision-Date: 2026-12-12T12:05:35+00:00\n"
+"PO-Revision-Date: 2026-12-12T12:40:57+00:00\n"
 "Language: es\n"
 "X-Generator: Poedit 2.4.2\n"
 "X-Domain: decker\n"
@@ -1732,6 +1732,9 @@ msgstr "Alternar Desplegable"
 
 msgid "Task"
 msgstr "Tarea"
+
+msgid "The comment date in the site date format."
+msgstr "La fecha del comentario en el formato de fecha del sitio."
 
 msgid "No tasks"
 msgstr "Sin tareas"

@@ -207,6 +207,39 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 	}
 
 	/**
+	 * The placeholder uses the translation, with quotes and backslashes escaped for CSS.
+	 *
+	 * @dataProvider placeholder_translations
+	 *
+	 * @param string $translation The mocked translation of "No tasks".
+	 * @param string $css         The expected CSS rule.
+	 */
+	public function test_empty_column_placeholder_uses_the_translation( $translation, $css ) {
+		$translate = function ( $text, $original, $domain ) use ( $translation ) {
+			return ( 'No tasks' === $original && 'decker' === $domain ) ? $translation : $text;
+		};
+		add_filter( 'gettext', $translate, 10, 3 );
+		$this->enqueue_for( 'board' );
+		remove_filter( 'gettext', $translate, 10 );
+
+		$inline = implode( '', (array) wp_styles()->get_data( 'attex', 'after' ) );
+		$this->assertStringContainsString( $css, $inline );
+	}
+
+	/**
+	 * Translations of the placeholder and the CSS they must produce.
+	 *
+	 * @return array
+	 */
+	public function placeholder_translations() {
+		return array(
+			'plain'     => array( 'Sin tareas', '.task-list-items:before { content: "Sin tareas"; }' ),
+			'quotes'    => array( 'Sin "tareas"', '.task-list-items:before { content: "Sin \\"tareas\\""; }' ),
+			'backslash' => array( 'Sin \\ tareas', '.task-list-items:before { content: "Sin \\\\ tareas"; }' ),
+		);
+	}
+
+	/**
 	 * Selecting Quill loads the Quill bundle and not the classic editor shim.
 	 */
 	public function test_quill_editor_assets() {

@@ -34,8 +34,3 @@ comment:
   layout: "header, diff, flags, files, footer"
   hide_project_coverage: false
 
-# The WP-CLI commands only load inside the WP-CLI runner (decker.php requires the
-# file when WP_CLI is defined), which PHPUnit does not boot, so they can never be
-# covered there. Check them by hand: `wp decker create_sample_data`.
-ignore:
-  - "includes/class-decker-wpcli.php"

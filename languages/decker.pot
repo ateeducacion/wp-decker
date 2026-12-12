@@ -1728,6 +1728,9 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+msgid "The comment date in the site date format."
+msgstr ""
+
 msgid "No tasks"
 msgstr ""
 

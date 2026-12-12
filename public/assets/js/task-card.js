@@ -682,8 +682,8 @@
                             newComment.style.marginLeft = '20px';
                         }
 
-                        // The REST API returns an ISO date; show it like the server-rendered comments.
-                        const commentDate = new Date(data.date).toLocaleDateString(deckerVars.locale || undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+                        // The server formats the date with the site's date_format, like the rendered comments.
+                        const commentDate = data.date_formatted || data.date;
                         const avatarUrl = data.author_avatar_urls && data.author_avatar_urls['48'] ? data.author_avatar_urls['48'] : '';
 
                         newComment.innerHTML = `

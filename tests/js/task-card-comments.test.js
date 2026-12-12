@@ -67,9 +67,54 @@ describe( 'initializeSendComments', () => {
 
 		expect( button.textContent.trim() ).toBe( 'Enviando...' );
 
-		resolveFetch( { json: () => ( { id: 1, author_name: 'Laura', date: '2026-12-12T13:07:12', content: { rendered: '<p>Hola</p>' } } ) } );
+		resolveFetch( { json: () => ( { id: 1, author_name: 'Laura', date: '2026-12-12T13:07:12', date_formatted: '2026-12-12', content: { rendered: '<p>Hola</p>' } } ) } );
 		await vi.waitFor( () => expect( button.textContent.trim() ).toBe( 'Comentar' ) );
 		expect( button.querySelector( 'i.ri-chat-1-line' ) ).not.toBeNull();
-		expect( context.querySelector( '#comments-list small' ).textContent ).toBe( '12 de diciembre de 2026' );
+		// The date comes formatted by the server with the site's date_format.
+		expect( context.querySelector( '#comments-list small' ).textContent ).toBe( '2026-12-12' );
+	} );
+
+	test.each( [
+		[ 'the REST API returns an error', () => Promise.resolve( { json: () => ( { code: 'rest_forbidden', message: 'No puedes comentar' } ) } ), 'No puedes comentar' ],
+		[ 'the REST error has no message', () => Promise.resolve( { json: () => ( { code: 'rest_error' } ) } ), 'Error al añadir el comentario' ],
+		[ 'the network request fails', () => Promise.reject( new Error( 'offline' ) ), 'Error al añadir el comentario' ],
+	] )( 'when %s, warns, keeps the text and restores the button', async ( _case, respond, message ) => {
+		const { context, alert } = setUp( respond );
+		const textarea = context.querySelector( '#comment-text' );
+		const button = context.querySelector( '#submit-comment' );
+		textarea.value = 'Hola';
+		textarea.dispatchEvent( new Event( 'input' ) );
+		button.click();
+
+		await vi.waitFor( () => expect( button.textContent.trim() ).toBe( 'Comentar' ) );
+		expect( alert ).toHaveBeenCalledWith( message );
+		expect( textarea.value ).toBe( 'Hola' );
+		expect( button.disabled ).toBe( false );
+		expect( button.querySelector( 'i.ri-chat-1-line' ) ).not.toBeNull();
+		expect( context.querySelector( '#comments-list' ).children ).toHaveLength( 0 );
 	} );
 } );
+
+function setUp( respond ) {
+	document.body.innerHTML = `
+		<div id="ctx">
+			<textarea id="comment-text"></textarea>
+			<button id="submit-comment" disabled><i class="ri-chat-1-line me-1"></i> Comentar</button>
+			<div id="comments-list"></div>
+		</div>`;
+	const context = document.getElementById( 'ctx' );
+	const alert = vi.fn();
+	vi.spyOn( console, 'error' ).mockImplementation( () => {} );
+	const initializeSendComments = instantiate( 'initializeSendComments', {
+		strings: { sending_comment: 'Enviando...', error_adding_comment: 'Error al añadir el comentario', delete: 'Eliminar' },
+		replyToCommentId: null,
+		getTaskId: () => 7,
+		restUrl: '/wp-json/wp/v2/',
+		deckerVars: { locale: 'es' },
+		wpApiSettings: { nonce: 'n' },
+		fetch: vi.fn( respond ),
+		alert,
+	} );
+	initializeSendComments( context );
+	return { context, alert };
+}
