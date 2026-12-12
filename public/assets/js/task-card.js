@@ -623,6 +623,9 @@
         const submitButton = context.querySelector('#submit-comment');
 
         if (commentTextArea && submitButton) {
+            // The server renders the translated label; keep it to restore after sending.
+            const submitLabel = submitButton.innerHTML;
+
             // Enable/disable the submit button based on textarea content
             commentTextArea.addEventListener('input', function() {
                 submitButton.disabled = this.value.trim() === '';
@@ -639,7 +642,8 @@
 
                 // Show loading state
                 submitButton.disabled = true;
-                submitButton.innerHTML = '<i class="ri-loader-2-line ri-spin me-1"></i> Sending...';
+                submitButton.innerHTML = '<i class="ri-loader-2-line ri-spin me-1"></i> ';
+                submitButton.append(document.createTextNode(strings.sending_comment));
 
                 const taskId = getTaskId();
                 const payload = {
@@ -661,7 +665,7 @@
                 .then(data => {
                     // Check for errors returned by the REST API
                     if (data.code) {
-                        alert(data.message || 'Error adding comment.');
+                        alert(data.message || strings.error_adding_comment);
                     } else {
                         // Clear the form
                         commentTextArea.value = '';
@@ -678,12 +682,14 @@
                             newComment.style.marginLeft = '20px';
                         }
 
+                        // The server formats the date with the site's date_format, like the rendered comments.
+                        const commentDate = data.date_formatted || data.date;
                         const avatarUrl = data.author_avatar_urls && data.author_avatar_urls['48'] ? data.author_avatar_urls['48'] : '';
 
                         newComment.innerHTML = `
                             <img class="me-2 rounded-circle" src="${avatarUrl}" alt="Avatar" height="32" />
                             <div class="w-100">
-                                <h5 class="mt-0">${data.author_name} <small class="text-muted float-end">${data.date}</small></h5>
+                                <h5 class="mt-0">${data.author_name} <small class="text-muted float-end"></small></h5>
                                 ${data.content.rendered}
                                 <br />
                                 <a href="javascript:void(0);" onclick="deleteComment(${data.id});" 
@@ -693,6 +699,7 @@
                                 </a>
                             </div>
                         `;
+                        newComment.querySelector('h5 small').textContent = commentDate;
 
                         if (parentId) {
                             // Find the parent comment and insert after it
@@ -716,12 +723,12 @@
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    alert('Error adding comment. Please try again.');
+                    alert(strings.error_adding_comment);
                 })
                 .finally(() => {
                     // Reset the submit button state
                     submitButton.disabled = commentTextArea.value.trim() === '';
-                    submitButton.innerHTML = '<i class="ri-chat-1-line me-1"></i> Comment';
+                    submitButton.innerHTML = submitLabel;
                 });
             });
         }

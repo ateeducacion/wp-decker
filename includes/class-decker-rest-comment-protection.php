@@ -38,6 +38,38 @@ class Decker_REST_Comment_Protection {
 		// The classic global comments feed (/comments/feed/) is served by WP_Query, not REST.
 		// Protect it independently of the REST request lifecycle.
 		add_filter( 'comment_feed_where', array( $this, 'filter_comment_feed_where' ), 10, 2 );
+
+		add_action( 'rest_api_init', array( $this, 'register_comment_date_field' ) );
+	}
+
+	/**
+	 * Expose the comment date formatted with the site's date_format, so a comment
+	 * added from the task modal shows the same date as the ones rendered by the server.
+	 */
+	public function register_comment_date_field() {
+		register_rest_field(
+			'comment',
+			'date_formatted',
+			array(
+				'get_callback' => array( $this, 'get_comment_date_formatted' ),
+				'schema'       => array(
+					'description' => __( 'The comment date in the site date format.', 'decker' ),
+					'type'        => 'string',
+					'context'     => array( 'view', 'edit', 'embed' ),
+					'readonly'    => true,
+				),
+			)
+		);
+	}
+
+	/**
+	 * REST callback for the date_formatted field.
+	 *
+	 * @param array $comment The prepared comment data.
+	 * @return string
+	 */
+	public function get_comment_date_formatted( $comment ) {
+		return get_comment_date( '', $comment['id'] );
 	}
 
 	/**
