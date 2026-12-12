@@ -2,16 +2,16 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Decker 0.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-decker\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"Project-Id-Version: Decker 0.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/decker\n"
 "X-Domain: decker\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 msgid "Decker"
@@ -66,15 +66,6 @@ msgstr ""
 msgid "Enter comma-separated user IDs to ignore from Decker functionality."
 msgstr ""
 
-msgid "Classic Editor"
-msgstr ""
-
-msgid "Quill Editor"
-msgstr ""
-
-msgid "Choose which editor to use for task descriptions."
-msgstr ""
-
 msgid "Clear All Data"
 msgstr ""
 
@@ -97,9 +88,6 @@ msgid "Alert Message"
 msgstr ""
 
 msgid "Minimum User Profile"
-msgstr ""
-
-msgid "Task Editor Type"
 msgstr ""
 
 msgid "Shared Key"
@@ -144,6 +132,18 @@ msgid "Please enter comma-separated site IDs (numbers only)"
 msgstr ""
 
 msgid "Enter comma-separated site IDs where Decker is permitted to be activated. Leave empty to allow activation on all sites."
+msgstr ""
+
+msgid "Classic Editor"
+msgstr ""
+
+msgid "Quill Editor"
+msgstr ""
+
+msgid "Choose which editor to use for task descriptions."
+msgstr ""
+
+msgid "Task Editor Type"
 msgstr ""
 
 msgid "Decker cannot be activated on this site. Please ask your network administrator to add this site to the allowed sites list under Network Admin &gt; Settings &gt; Decker."
@@ -1731,6 +1731,15 @@ msgstr ""
 msgid "The comment date in the site date format."
 msgstr ""
 
+msgid "The legacy task description requires review before saving."
+msgstr ""
+
+msgid "The task could not be saved."
+msgstr ""
+
+msgid "Task descriptions must be backed up and migrated before editing."
+msgstr ""
+
 msgid "No tasks"
 msgstr ""
 
@@ -1740,9 +1749,18 @@ msgstr ""
 msgid "Error adding comment. Please try again."
 msgstr ""
 
+msgid "Toggle checklist item"
+msgstr ""
+
 #. translators: %s is the task ID.
 #, php-format
 msgid "Task #%s"
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+msgid "Task descriptions must be backed up and migrated before editing. Ask an administrator to run wp decker migrate-descriptions."
 msgstr ""
 
 msgid "Search (Ctrl+K)"

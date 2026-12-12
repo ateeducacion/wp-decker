@@ -167,6 +167,8 @@ Run with `make test`.
 3. Run `make check`.
 4. Open a Pull Request.
 
+Task description migration, private corpus verification and rollback: [runbook](task-description-migration.md).
+
 ## Mutation testing
 
 See [tooling assessments](development-assessments.md) for skill provenance, licensing and browser dependencies.

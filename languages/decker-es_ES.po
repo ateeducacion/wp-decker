@@ -1,18 +1,18 @@
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+"Language-Team: Spanish <es@tp.org.es>\n"
+"Last-Translator: Ernesto Serrano <ate.educacion@gobiernodecanarias.org>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-12T13:18:46+00:00\n"
+"POT-Creation-Date: 2024-08-08T12:46:52+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: ATE Decker 0.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/decker\n"
-"Last-Translator: Ernesto Serrano <ate.educacion@gobiernodecanarias.org>\n"
-"Language-Team: Spanish <es@tp.org.es>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2024-08-08T12:46:52+00:00\n"
-"PO-Revision-Date: 2026-12-12T12:40:57+00:00\n"
-"Language: es\n"
-"X-Generator: Poedit 2.4.2\n"
 "X-Domain: decker\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 2.4.2\n"
 
 #. Plugin Name of the plugin
 msgid "Decker"
@@ -67,15 +67,6 @@ msgstr "Por favor, introduzca IDs de usuario separados por comas (solo números)
 msgid "Enter comma-separated user IDs to ignore from Decker functionality."
 msgstr "Introduzca IDs de usuario separados por comas para ignorar de la funcionalidad de Decker."
 
-msgid "Classic Editor"
-msgstr "Editor clásico"
-
-msgid "Quill Editor"
-msgstr "Editor Quill"
-
-msgid "Choose which editor to use for task descriptions."
-msgstr "Elige qué editor usar para las descripciones de tareas."
-
 msgid "Clear All Data"
 msgstr "Borrar Todos los Datos"
 
@@ -99,9 +90,6 @@ msgstr "Mensaje de Alerta"
 
 msgid "Minimum User Profile"
 msgstr "Perfil de Usuario Mínimo"
-
-msgid "Task Editor Type"
-msgstr "Tipo de editor de tareas"
 
 msgid "Shared Key"
 msgstr "Clave Compartida"
@@ -146,6 +134,18 @@ msgstr "Por favor, introduce IDs de sitios separados por comas (solo números)"
 
 msgid "Enter comma-separated site IDs where Decker is permitted to be activated. Leave empty to allow activation on all sites."
 msgstr "Introduce los IDs de sitios separados por comas donde se permite activar Decker. Déjalo vacío para permitir la activación en todos los sitios."
+
+msgid "Classic Editor"
+msgstr "Editor clásico"
+
+msgid "Quill Editor"
+msgstr "Editor Quill"
+
+msgid "Choose which editor to use for task descriptions."
+msgstr "Elige qué editor usar para las descripciones de tareas."
+
+msgid "Task Editor Type"
+msgstr "Tipo de editor de tareas"
 
 msgid "Decker cannot be activated on this site. Please ask your network administrator to add this site to the allowed sites list under Network Admin &gt; Settings &gt; Decker."
 msgstr "Decker no se puede activar en este sitio. Pide a la administración de la red que añada este sitio a la lista de sitios permitidos en Administración de la red &gt; Ajustes &gt; Decker."
@@ -1736,6 +1736,15 @@ msgstr "Tarea"
 msgid "The comment date in the site date format."
 msgstr "La fecha del comentario en el formato de fecha del sitio."
 
+msgid "The legacy task description requires review before saving."
+msgstr "La descripción heredada de la tarea requiere revisión antes de guardarse."
+
+msgid "The task could not be saved."
+msgstr "No se pudo guardar la tarea."
+
+msgid "Task descriptions must be backed up and migrated before editing."
+msgstr "Las descripciones de las tareas deben respaldarse y migrarse antes de editarlas."
+
 msgid "No tasks"
 msgstr "Sin tareas"
 
@@ -1745,10 +1754,19 @@ msgstr "Enviando..."
 msgid "Error adding comment. Please try again."
 msgstr "No se ha podido añadir el comentario. Inténtalo de nuevo."
 
+msgid "Toggle checklist item"
+msgstr "Marcar o desmarcar elemento de la lista"
+
 #. translators: %s is the task ID.
 #, php-format
 msgid "Task #%s"
 msgstr "Tarea #%s"
+
+msgid "Source code"
+msgstr "Código fuente"
+
+msgid "Task descriptions must be backed up and migrated before editing. Ask an administrator to run wp decker migrate-descriptions."
+msgstr "Las descripciones de las tareas deben respaldarse y migrarse antes de editarlas. Pide a un administrador que ejecute wp decker migrate-descriptions."
 
 msgid "Search (Ctrl+K)"
 msgstr "Buscar (Ctrl+K)"
