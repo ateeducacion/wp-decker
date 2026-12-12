@@ -689,7 +689,7 @@
                         newComment.innerHTML = `
                             <img class="me-2 rounded-circle" src="${avatarUrl}" alt="Avatar" height="32" />
                             <div class="w-100">
-                                <h5 class="mt-0">${data.author_name} <small class="text-muted float-end">${commentDate}</small></h5>
+                                <h5 class="mt-0">${data.author_name} <small class="text-muted float-end"></small></h5>
                                 ${data.content.rendered}
                                 <br />
                                 <a href="javascript:void(0);" onclick="deleteComment(${data.id});" 
@@ -699,6 +699,7 @@
                                 </a>
                             </div>
                         `;
+                        newComment.querySelector('h5 small').textContent = commentDate;
 
                         if (parentId) {
                             // Find the parent comment and insert after it

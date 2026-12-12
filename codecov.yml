@@ -33,4 +33,3 @@ comment:
   # the condensed header leaves out; `flags` splits PHP and JavaScript.
   layout: "header, diff, flags, files, footer"
   hide_project_coverage: false
-

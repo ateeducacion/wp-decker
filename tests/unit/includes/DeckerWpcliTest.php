@@ -5,7 +5,8 @@
  * The commands file only declares its class when WP_CLI is defined. Defining it
  * here is safe: only decker.php reads it, when the plugin loads. These tests can't
  * run in a separate process: wp-env defines DISABLE_WP_CRON twice and the child
- * process fails on that warning.
+ * process fails on that warning. phpunit.xml.dist runs this file in its own suite,
+ * before the rest, so no other test has loaded Decker_Demo_Data yet.
  *
  * @package Decker
  */
@@ -55,6 +56,8 @@ class DeckerWpcliTest extends Decker_Test_Base {
 	 * create_sample_data loads the generator itself and creates the boards.
 	 */
 	public function test_create_sample_data_loads_the_generator() {
+		$this->assertFalse( class_exists( 'Decker_Demo_Data', false ), 'Another test loaded the generator first.' );
+
 		( new Decker_WPCLI() )->create_sample_data();
 
 		$this->assertTrue( class_exists( 'Decker_Demo_Data', false ) );

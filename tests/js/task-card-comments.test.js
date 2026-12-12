@@ -67,11 +67,13 @@ describe( 'initializeSendComments', () => {
 
 		expect( button.textContent.trim() ).toBe( 'Enviando...' );
 
-		resolveFetch( { json: () => ( { id: 1, author_name: 'Laura', date: '2026-12-12T13:07:12', date_formatted: '2026-12-12', content: { rendered: '<p>Hola</p>' } } ) } );
+		resolveFetch( { json: () => ( { id: 1, author_name: 'Laura', date: '2026-12-12T13:07:12', date_formatted: '<b>12</b> dic 2026', content: { rendered: '<p>Hola</p>' } } ) } );
 		await vi.waitFor( () => expect( button.textContent.trim() ).toBe( 'Comentar' ) );
 		expect( button.querySelector( 'i.ri-chat-1-line' ) ).not.toBeNull();
-		// The date comes formatted by the server with the site's date_format.
-		expect( context.querySelector( '#comments-list small' ).textContent ).toBe( '2026-12-12' );
+		// The date comes formatted by the server with the site's date_format, inserted as text.
+		const date = context.querySelector( '#comments-list small' );
+		expect( date.textContent ).toBe( '<b>12</b> dic 2026' );
+		expect( date.querySelector( 'b' ) ).toBeNull();
 	} );
 
 	test.each( [
