@@ -682,12 +682,14 @@
                             newComment.style.marginLeft = '20px';
                         }
 
+                        // The REST API returns an ISO date; show it like the server-rendered comments.
+                        const commentDate = new Date(data.date).toLocaleDateString(deckerVars.locale || undefined, { day: 'numeric', month: 'long', year: 'numeric' });
                         const avatarUrl = data.author_avatar_urls && data.author_avatar_urls['48'] ? data.author_avatar_urls['48'] : '';
 
                         newComment.innerHTML = `
                             <img class="me-2 rounded-circle" src="${avatarUrl}" alt="Avatar" height="32" />
                             <div class="w-100">
-                                <h5 class="mt-0">${data.author_name} <small class="text-muted float-end">${data.date}</small></h5>
+                                <h5 class="mt-0">${data.author_name} <small class="text-muted float-end">${commentDate}</small></h5>
                                 ${data.content.rendered}
                                 <br />
                                 <a href="javascript:void(0);" onclick="deleteComment(${data.id});" 

@@ -52,6 +52,7 @@ describe( 'initializeSendComments', () => {
 			replyToCommentId: null,
 			getTaskId: () => 7,
 			restUrl: '/wp-json/wp/v2/',
+			deckerVars: { locale: 'es' },
 			wpApiSettings: { nonce: 'n' },
 			fetch,
 			alert: vi.fn(),
@@ -66,8 +67,9 @@ describe( 'initializeSendComments', () => {
 
 		expect( button.textContent.trim() ).toBe( 'Enviando...' );
 
-		resolveFetch( { json: () => ( { id: 1, author_name: 'Laura', date: 'hoy', content: { rendered: '<p>Hola</p>' } } ) } );
+		resolveFetch( { json: () => ( { id: 1, author_name: 'Laura', date: '2026-12-12T13:07:12', content: { rendered: '<p>Hola</p>' } } ) } );
 		await vi.waitFor( () => expect( button.textContent.trim() ).toBe( 'Comentar' ) );
 		expect( button.querySelector( 'i.ri-chat-1-line' ) ).not.toBeNull();
+		expect( context.querySelector( '#comments-list small' ).textContent ).toBe( '12 de diciembre de 2026' );
 	} );
 } );
