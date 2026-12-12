@@ -197,6 +197,16 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 	}
 
 	/**
+	 * The empty column placeholder hard-coded in attex.css is overridden with a translatable one.
+	 */
+	public function test_empty_column_placeholder_is_translatable() {
+		$this->enqueue_for( 'board' );
+
+		$inline = implode( '', (array) wp_styles()->get_data( 'attex', 'after' ) );
+		$this->assertStringContainsString( '.task-list-items:before { content: "No tasks"; }', $inline );
+	}
+
+	/**
 	 * Selecting Quill loads the Quill bundle and not the classic editor shim.
 	 */
 	public function test_quill_editor_assets() {
@@ -423,6 +433,8 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 				'task_url_copied',
 				'task_url_copy_error',
 				'copy_task_url',
+				'task',
+				'task_number',
 				'checklist',
 				'loading_comments',
 				'no_comments',

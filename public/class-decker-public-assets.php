@@ -41,6 +41,10 @@ class Decker_Public_Assets {
 
 		$this->enqueue_resources( $resources );
 
+		// The theme stylesheet hard-codes the empty column placeholder in English.
+		$empty_column = addcslashes( __( 'No tasks', 'decker' ), '"\\' );
+		wp_add_inline_style( 'attex', '.task-list-items:before { content: "' . $empty_column . '"; }' );
+
 		$this->localize_scripts( $localized_data );
 	}
 
@@ -378,6 +382,9 @@ class Decker_Public_Assets {
 			'task_url_copied'               => __( 'Task URL copied!', 'decker' ),
 			'task_url_copy_error'           => __( 'Could not copy URL. Please copy it manually:', 'decker' ),
 			'copy_task_url'                 => __( 'Copy Task URL', 'decker' ),
+			'task'                          => __( 'Task', 'decker' ),
+			/* translators: %s is the task ID. */
+			'task_number'                   => __( 'Task #%s', 'decker' ),
 			'checklist'                     => __( 'Checklist', 'decker' ),
 			'loading_comments'              => __( 'Loading comments…', 'decker' ),
 			'no_comments'                   => __( 'No comments yet.', 'decker' ),

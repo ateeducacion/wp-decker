@@ -96,6 +96,9 @@ describe( 'renderTaskModalTitle', () => {
 				taskPermalinkStructure: 'https://example.com/tasks/%d',
 				strings: {
 					copy_task_url: 'Copy task URL',
+					// Translated strings, so the test fails if the title is hard-coded.
+					task: 'Tarea',
+					task_number: 'Tarea #%s',
 				},
 			},
 			jQuery: jQueryStub,
@@ -106,7 +109,7 @@ describe( 'renderTaskModalTitle', () => {
 	test( 'renders a normal task ID and the expected permalink', () => {
 		renderTaskModalTitle( wrapElement( modalTitle ), '123' );
 
-		expect( modalTitle.firstChild.nodeValue ).toBe( 'Task #123 ' );
+		expect( modalTitle.firstChild.nodeValue ).toBe( 'Tarea #123 ' );
 		const copyLink = modalTitle.querySelector( 'a.copy-task-url' );
 		expect( copyLink ).not.toBeNull();
 		expect( copyLink.getAttribute( 'href' ) ).toBe( '#' );
@@ -121,7 +124,7 @@ describe( 'renderTaskModalTitle', () => {
 			'123"><img src=x onerror=alert(1)>'
 		);
 
-		expect( modalTitle.textContent ).toBe( 'Task' );
+		expect( modalTitle.textContent ).toBe( 'Tarea' );
 		expect( modalTitle.querySelector( 'a' ) ).toBeNull();
 		expect( modalTitle.querySelector( 'img' ) ).toBeNull();
 	} );
@@ -130,7 +133,7 @@ describe( 'renderTaskModalTitle', () => {
 		const largeTaskId = '9007199254740993';
 		renderTaskModalTitle( wrapElement( modalTitle ), largeTaskId );
 
-		expect( modalTitle.firstChild.nodeValue ).toBe( `Task #${ largeTaskId } ` );
+		expect( modalTitle.firstChild.nodeValue ).toBe( `Tarea #${ largeTaskId } ` );
 		expect( modalTitle.querySelector( 'a' ).dataset.taskUrl )
 			.toBe( `https://example.com/tasks/${ largeTaskId }` );
 	} );

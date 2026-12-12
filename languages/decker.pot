@@ -146,6 +146,15 @@ msgstr ""
 msgid "Enter comma-separated site IDs where Decker is permitted to be activated. Leave empty to allow activation on all sites."
 msgstr ""
 
+msgid "Decker cannot be activated on this site. Please ask your network administrator to add this site to the allowed sites list under Network Admin &gt; Settings &gt; Decker."
+msgstr ""
+
+msgid "Plugin Activation Error"
+msgstr ""
+
+msgid "Decker is active on this site, but the network administrator has not included it in the allowed sites list. Please contact your network administrator."
+msgstr ""
+
 msgid "No tasks found for this date."
 msgstr ""
 
@@ -1717,6 +1726,14 @@ msgid "Toggle Dropdown"
 msgstr ""
 
 msgid "Task"
+msgstr ""
+
+msgid "No tasks"
+msgstr ""
+
+#. translators: %s is the task ID.
+#, php-format
+msgid "Task #%s"
 msgstr ""
 
 msgid "Search (Ctrl+K)"

@@ -54,6 +54,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			WP_CLI::log( 'Starting sample data creation...' );
 
+			require_once __DIR__ . '/class-decker-demo-data.php';
 			$demo_data = new Decker_Demo_Data();
 			$demo_data->create_sample_data();
 
