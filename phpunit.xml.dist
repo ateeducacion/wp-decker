@@ -22,8 +22,14 @@
     <env name="WORDPRESS_TABLE_PREFIX" value="wp_"/>
   </php>
   <testsuites>
+    <!-- Runs first: it checks that the WP-CLI command loads Decker_Demo_Data
+         itself, which other tests would otherwise have loaded already. -->
+    <testsuite name="wpcli">
+      <file>tests/unit/includes/DeckerWpcliTest.php</file>
+    </testsuite>
     <testsuite name="default">
       <directory prefix="" suffix="Test.php">tests/</directory>
+      <exclude>tests/unit/includes/DeckerWpcliTest.php</exclude>
     </testsuite>
   </testsuites>
 </phpunit>

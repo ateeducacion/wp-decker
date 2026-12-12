@@ -198,6 +198,49 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 	}
 
 	/**
+	 * The empty column placeholder hard-coded in attex.css is overridden with a translatable one.
+	 */
+	public function test_empty_column_placeholder_is_translatable() {
+		$this->enqueue_for( 'board' );
+
+		$inline = implode( '', (array) wp_styles()->get_data( 'attex', 'after' ) );
+		$this->assertStringContainsString( '.task-list-items:before { content: "No tasks"; }', $inline );
+	}
+
+	/**
+	 * The placeholder uses the translation, with quotes and backslashes escaped for CSS.
+	 *
+	 * @dataProvider placeholder_translations
+	 *
+	 * @param string $translation The mocked translation of "No tasks".
+	 * @param string $css         The expected CSS rule.
+	 */
+	public function test_empty_column_placeholder_uses_the_translation( $translation, $css ) {
+		$translate = function ( $text, $original, $domain ) use ( $translation ) {
+			return ( 'No tasks' === $original && 'decker' === $domain ) ? $translation : $text;
+		};
+		add_filter( 'gettext', $translate, 10, 3 );
+		$this->enqueue_for( 'board' );
+		remove_filter( 'gettext', $translate, 10 );
+
+		$inline = implode( '', (array) wp_styles()->get_data( 'attex', 'after' ) );
+		$this->assertStringContainsString( $css, $inline );
+	}
+
+	/**
+	 * Translations of the placeholder and the CSS they must produce.
+	 *
+	 * @return array
+	 */
+	public function placeholder_translations() {
+		return array(
+			'plain'     => array( 'Sin tareas', '.task-list-items:before { content: "Sin tareas"; }' ),
+			'quotes'    => array( 'Sin "tareas"', '.task-list-items:before { content: "Sin \\"tareas\\""; }' ),
+			'backslash' => array( 'Sin \\ tareas', '.task-list-items:before { content: "Sin \\\\ tareas"; }' ),
+		);
+	}
+
+	/**
 	 * A legacy Quill setting loads only the classic editor assets.
 	 */
 	public function test_quill_editor_assets() {
@@ -362,6 +405,8 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 				'confirm_delete_comment',
 				'failed_delete_comment',
 				'error_deleting_comment',
+				'sending_comment',
+				'error_adding_comment',
 				'invalid_attachment_url',
 				'error_attachment_link',
 				'please_select_file',
@@ -419,6 +464,8 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 				'task_url_copy_error',
 				'copy_task_url',
 				'toggle_checklist_item',
+				'task',
+				'task_number',
 				'checklist',
 				'source_code',
 				'loading_comments',

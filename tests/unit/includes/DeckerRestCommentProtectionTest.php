@@ -298,4 +298,40 @@ class DeckerRestCommentProtectionTest extends Decker_Test_Base {
 
         wp_reset_postdata();
     }
+
+    /**
+     * A comment posted over REST carries its date in the site's date_format,
+     * the same one the server-rendered comments use.
+     *
+     * @dataProvider date_formats
+     *
+     * @param string $format The date_format option.
+     */
+    public function test_new_comment_returns_date_in_site_format( $format ) {
+        update_option( 'date_format', $format );
+        wp_set_current_user( $this->admin_id );
+
+        $request = new WP_REST_Request( 'POST', '/wp/v2/comments' );
+        $request->set_body_params( array( 'post' => $this->task_id, 'content' => 'Hola' ) );
+        $response = $this->server->dispatch( $request );
+
+        $this->assertSame( 201, $response->get_status() );
+        $data = $response->get_data();
+        $this->assertSame( get_comment_date( $format, $data['id'] ), $data['date_formatted'] );
+        $this->assertSame( get_comment_date( '', $data['id'] ), $data['date_formatted'] );
+        wp_delete_comment( $data['id'], true );
+    }
+
+    /**
+     * Date formats a site may use.
+     *
+     * @return array
+     */
+    public function date_formats() {
+        return array(
+            'day first' => array( 'd/m/Y' ),
+            'ISO'       => array( 'Y-m-d' ),
+            'long'      => array( 'j \\d\\e F \\d\\e Y' ),
+        );
+    }
 }

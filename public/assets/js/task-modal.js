@@ -24,14 +24,14 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderTaskModalTitle(modalTitle, taskId) {
         const safeTaskId = normalizeTaskId(taskId);
         if (!safeTaskId || safeTaskId === '0') {
-            modalTitle.text('Task');
+            modalTitle.text(deckerVars.strings.task);
             return;
         }
 
         const permalink = deckerVars.taskPermalinkStructure.replace('%d', safeTaskId);
 
         modalTitle.empty();
-        modalTitle.append(document.createTextNode(`Task #${safeTaskId} `));
+        modalTitle.append(document.createTextNode(deckerVars.strings.task_number.replace('%s', safeTaskId) + ' '));
         const copyLink = jQuery('<a></a>')
             .attr('href', '#')
             .addClass('copy-task-url')
