@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2024-08-08T12:46:52+00:00\n"
-"PO-Revision-Date: 2026-12-12T11:54:00+00:00\n"
+"PO-Revision-Date: 2026-12-12T12:05:35+00:00\n"
 "Language: es\n"
 "X-Generator: Poedit 2.4.2\n"
 "X-Domain: decker\n"
@@ -1735,6 +1735,12 @@ msgstr "Tarea"
 
 msgid "No tasks"
 msgstr "Sin tareas"
+
+msgid "Sending..."
+msgstr "Enviando..."
+
+msgid "Error adding comment. Please try again."
+msgstr "No se ha podido añadir el comentario. Inténtalo de nuevo."
 
 #. translators: %s is the task ID.
 #, php-format

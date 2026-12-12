@@ -374,6 +374,8 @@ class DeckerPublicAssetsTest extends Decker_Test_Base {
 				'confirm_delete_comment',
 				'failed_delete_comment',
 				'error_deleting_comment',
+				'sending_comment',
+				'error_adding_comment',
 				'invalid_attachment_url',
 				'error_attachment_link',
 				'please_select_file',

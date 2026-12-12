@@ -1731,6 +1731,12 @@ msgstr ""
 msgid "No tasks"
 msgstr ""
 
+msgid "Sending..."
+msgstr ""
+
+msgid "Error adding comment. Please try again."
+msgstr ""
+
 #. translators: %s is the task ID.
 #, php-format
 msgid "Task #%s"
