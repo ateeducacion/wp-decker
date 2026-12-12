@@ -1,0 +1,16 @@
+{
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.mjs",
+    "related": true
+  },
+  "mutate": ["public/assets/js/agent-semantics.js"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress", "json"],
+  "jsonReporter": {
+    "fileName": "artifacts/mutation/js.json"
+  },
+  "tempDirName": "artifacts/stryker-tmp",
+  "ignorePatterns": ["vendor", "admin/vendor", "artifacts", ".agents", ".claude"],
+  "concurrency": 2
+}

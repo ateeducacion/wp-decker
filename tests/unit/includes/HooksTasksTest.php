@@ -230,10 +230,12 @@ class HooksTasksTest extends Decker_Test_Base {
 			}
 		);
 
-		$task_id = $this->createTestTask( 'invalid_state' );
-		$this->updateTaskStack( $task_id, 'another_invalid' );
+		$task_id = $this->createTestTask();
+		$result  = $this->updateTaskStack( $task_id, 'another_invalid' );
 
-		$this->assertEquals( 0, $hook_called, 'No hooks for invalid states' );
+		$this->assertWPError( $result );
+		$this->assertSame( 'to-do', get_post_meta( $task_id, 'stack', true ) );
+		$this->assertSame( 0, $hook_called, 'No hooks for invalid states' );
 	}
 
 	/**

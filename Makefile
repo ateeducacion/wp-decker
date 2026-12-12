@@ -280,6 +280,38 @@ check-skill:
 test-js:
 	npm run test:js
 
+# Start the existing wp-env with Xdebug before running the PHP pilot:
+# make up WP_ENV_FLAGS=--xdebug=coverage
+MUTATION_REPORT_DIR := artifacts/mutation
+INFECTION_VERSION := 0.35.15
+INFECTION_SHA256 := 3332e52a23bacbd8dccb1311d148d7ff588e41dd59ca1a53d0a251e22812ee18
+MUTATION_PHP_FILE ?= class-decker-task-lock-state.php
+MUTATION_PHP_TEST ?= DeckerTaskLocksTest
+
+.PHONY: test-mutation test-mutation-php test-mutation-js
+test-mutation: test-mutation-php test-mutation-js
+
+test-mutation-php: check-docker
+	@mkdir -p "$(MUTATION_REPORT_DIR)"
+	@set -e; \
+	phar="$(MUTATION_REPORT_DIR)/infection-$(INFECTION_VERSION).phar"; \
+	if [ ! -f "$$phar" ]; then \
+		tmp=$$(mktemp "$(MUTATION_REPORT_DIR)/infection.XXXXXX"); \
+		trap 'rm -f "$$tmp"' EXIT; \
+		curl -fLSs "https://github.com/infection/infection/releases/download/$(INFECTION_VERSION)/infection.phar" -o "$$tmp"; \
+		printf '%s  %s\n' "$(INFECTION_SHA256)" "$$tmp" | shasum -a 256 -c -; \
+		mv "$$tmp" "$$phar"; \
+	fi; \
+	printf '%s  %s\n' "$(INFECTION_SHA256)" "$$phar" | shasum -a 256 -c -; \
+	./node_modules/.bin/wp-env run tests-cli --env-cwd=wp-content/plugins/decker \
+		env XDEBUG_MODE=coverage php "$$phar" --configuration=tests/mutation/infection.json \
+		"--test-framework-extra-args=--filter=$(MUTATION_PHP_TEST)" "--filter=$(MUTATION_PHP_FILE)" \
+		--threads=1 --logger-json=../../$(MUTATION_REPORT_DIR)/php.json \
+		--logger-summary-json=../../$(MUTATION_REPORT_DIR)/php-summary.json
+
+test-mutation-js:
+	./node_modules/.bin/stryker run tests/mutation/stryker.json $(MUTATION_JS_ARGS)
+
 logs:
 	npx wp-env logs
 

@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const modalElement = document.getElementById('task-modal');
     let pendingTaskRequest = null;
     let requestGeneration = 0;
+    let parentTaskLink = null;
 
     /**
      * Return a task ID as a decimal string without numeric coercion.
@@ -125,6 +126,18 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    modalElement?.addEventListener('click', function (event) {
+        const link = event.target.closest('a[data-decker-parent-task]');
+        if (!link || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        event.preventDefault();
+        parentTaskLink = link;
+        bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+    });
+
     jQuery('#task-modal').on('hide.bs.modal', function (e) {
        // If we have unsaved changes, ask for confirmation
         if (window.deckerHasUnsavedChanges) {
@@ -144,6 +157,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     window.deckerHasUnsavedChanges = false;
                     // Force closing the modal
                     jQuery('#task-modal').modal('hide');
+                } else {
+                    parentTaskLink = null;
                 }
             });
         }
@@ -152,6 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     jQuery('#task-modal').on('show.bs.modal', function (e) {
         var modal = jQuery(this);
         var taskId = jQuery(e.relatedTarget).data('task-id'); // It can be 0 (new task).
+        this.dataset.deckerRequestedTab = e.relatedTarget?.dataset?.deckerOpenTab || '';
         loadTaskCard(modal, taskId);
     });
 
@@ -166,6 +182,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         cleanupTaskModal(modal);
 
+        const nextTaskLink = parentTaskLink;
+        parentTaskLink = null;
+
         // If a "For today" change was made while the card was open, refresh the
         // parent view so the board/priority today indicators are up to date.
         // Subtask edits do the same: the card's chips, its counter and the
@@ -176,7 +195,13 @@ document.addEventListener('DOMContentLoaded', function () {
             window.deckerTodayChangedInSession = false;
             window.deckerSubtasksChangedInSession = false;
             window.deckerTaskSavedInSession = false;
-            window.location.reload();
+            if (nextTaskLink) {
+                window.location.assign(nextTaskLink.href);
+            } else {
+                window.location.reload();
+            }
+        } else if (nextTaskLink) {
+            bootstrap.Modal.getOrCreateInstance(this).show(nextTaskLink);
         }
     });
 

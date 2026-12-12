@@ -1151,7 +1151,13 @@
                     window.deckerSubtasksChangedInSession = true;
 
                     const stored = result.data.items;
-                    if (JSON.stringify(stored) !== JSON.stringify(this.items)) {
+                    if (this.onlyTitlesDiffer(stored)) {
+                        // The server trims titles, so a pause after the space
+                        // between two words comes back different. Rebuilding
+                        // then would drop the focus from the field being typed
+                        // in and scroll a long list away from it.
+                        this.adoptTitles(stored);
+                    } else {
                         this.items = stored;
                         this.renderAll();
                     }
@@ -1163,6 +1169,44 @@
                     this.reportFailure(null);
                     return false;
                 }.bind(this));
+        },
+
+        /**
+         * Whether a stored list matches the local one in everything but titles.
+         *
+         * @param {Array} stored The list the server stored.
+         * @return {boolean} Whether only titles differ.
+         */
+        onlyTitlesDiffer: function (stored) {
+            const untitled = function (list) {
+                return JSON.stringify(list.map(function (entry) {
+                    return Object.assign({}, entry, { title: '' });
+                }));
+            };
+
+            return Array.isArray(stored) && untitled(stored) === untitled(this.items);
+        },
+
+        /**
+         * Take the stored titles without rebuilding the rows.
+         *
+         * The item objects are kept, since each row's listeners write to them.
+         * The field being typed in keeps its text: the next keystroke sends it
+         * again anyway.
+         *
+         * @param {Array} stored The list the server stored.
+         */
+        adoptTitles: function (stored) {
+            const rows = this.root.querySelectorAll('.decker-subtask-row');
+
+            this.items.forEach(function (local, index) {
+                local.title = stored[index].title;
+
+                const field = rows[index] && rows[index].querySelector('input.decker-subtask-title');
+                if (field && field !== document.activeElement) {
+                    field.value = local.title;
+                }
+            });
         },
 
         /**
@@ -1191,10 +1235,6 @@
         }
     };
 
-    // The tab to activate on the next card load, set by a board card whose
-    // subtask counter was clicked.
-    let requestedTab = null;
-
     /**
      * Initialize the subtask pane of a freshly rendered card.
      *
@@ -1219,7 +1259,10 @@
         // In the modal the wanted tab comes from the click on the opener; on
         // the full-page card it is the `decker_tab` the chip's href carries,
         // which is also what makes "open in a new tab" land on the right tab.
-        let wanted = requestedTab;
+        let wanted = context.dataset?.deckerRequestedTab;
+        if (context.dataset) {
+            delete context.dataset.deckerRequestedTab;
+        }
         if (!wanted) {
             try {
                 wanted = new URLSearchParams(window.location.search).get('decker_tab');
@@ -1234,14 +1277,5 @@
                 bootstrap.Tab.getOrCreateInstance(trigger).show();
             }
         }
-        requestedTab = null;
     };
-
-    // A card opened from its subtask counter lands on the Subtasks tab. The
-    // opener is only reachable from the modal's show event, which fires before
-    // the card markup is fetched, so the request is parked until init runs.
-    document.addEventListener('click', function (event) {
-        const opener = event.target.closest('[data-decker-open-tab]');
-        requestedTab = opener ? opener.getAttribute('data-decker-open-tab') : null;
-    }, true);
 })();

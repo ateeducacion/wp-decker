@@ -23,6 +23,8 @@ WordPress 6.1 and PHP 8.3. Keep `decker.php` as bootstrap, with domain classes i
 - PHP: `make lint`, `make test`; do not replace `.phpcs.xml.dist` with a generic
   standard. Current source uses tabs; PHPCS is authoritative over stale editor hints.
 - JS: `npm run test:js`; browser behavior: `make test-e2e`.
+- Mutation pilot: `make test-mutation`. See [development](docs/development.md) for Xdebug setup and scoped runs.
+- [Architecture](docs/architecture.md) maps components and authorization boundaries.
 - Before pushing: run `make lint`, `make test` and `make check-untranslated`.
 - Changed strings require the POT, Spanish PO and compiled catalogs in the same
   commit. PHPUnit does not catch untranslated strings.
@@ -74,11 +76,16 @@ placeholders. JS strings/nonces/URLs use the existing localization pipeline.
 ## Skills
 
 Load only the skill relevant to the task. Local contracts override generic examples.
+- [acceptance-test](.agents/skills/acceptance-test/SKILL.md): Map agreed behavior to the existing Playwright specs and fixtures.
 - [blueprint](.agents/skills/blueprint/SKILL.md): WordPress Playground blueprint JSON.
+- [browser-native](.agents/skills/browser-native/SKILL.md): Assess native API alternatives, including assets enqueued by WordPress and PHP.
+- [document-architecture](.agents/skills/document-architecture/SKILL.md): Extend the architecture overview and existing ADRs.
 - [github-actions-hardening](.agents/skills/github-actions-hardening/SKILL.md): Author/review GitHub Actions workflows.
 - [playwright-cli](.agents/skills/playwright-cli/SKILL.md): Terminal browser exploration; keep the existing test runner.
 - [security-audit](.agents/skills/security-audit/SKILL.md): Requested vulnerability audits.
+- [wp-ability-auth](.agents/skills/wp-ability-auth/SKILL.md): Review capability and object checks while preserving the existing permission model and errors.
 - [wp-abilities-api](.agents/skills/wp-abilities-api/SKILL.md): Optional Abilities API integration.
+- [wp-mutate](.agents/skills/wp-mutate/SKILL.md): Triage survivors from the existing PHP and JavaScript mutation targets. Verify PHP coverage in wp-env.
 - [wp-performance](.agents/skills/wp-performance/SKILL.md): Measured backend performance work.
 - [wp-plugin-development](.agents/skills/wp-plugin-development/SKILL.md): WordPress hooks, lifecycle and settings.
 - [wp-plugin-directory-guidelines](.agents/skills/wp-plugin-directory-guidelines/SKILL.md): Distribution/readme and directory checks.
