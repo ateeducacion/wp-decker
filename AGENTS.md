@@ -82,7 +82,6 @@ Load only the skill relevant to the task. Local contracts override generic examp
 - [document-architecture](.agents/skills/document-architecture/SKILL.md): Extend the architecture overview and existing ADRs.
 - [github-actions-hardening](.agents/skills/github-actions-hardening/SKILL.md): Author/review GitHub Actions workflows.
 - [playwright-cli](.agents/skills/playwright-cli/SKILL.md): Terminal browser exploration; keep the existing test runner.
-- [security-audit](.agents/skills/security-audit/SKILL.md): Requested vulnerability audits.
 - [wp-ability-auth](.agents/skills/wp-ability-auth/SKILL.md): Review capability and object checks while preserving the existing permission model and errors.
 - [wp-abilities-api](.agents/skills/wp-abilities-api/SKILL.md): Optional Abilities API integration.
 - [wp-mutate](.agents/skills/wp-mutate/SKILL.md): Triage survivors from the existing PHP and JavaScript mutation targets. Verify PHP coverage in wp-env.

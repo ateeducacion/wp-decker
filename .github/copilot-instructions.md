@@ -150,7 +150,6 @@ one before working in its area:
 - `wp-performance` — backend profiling (WP-CLI profile/doctor, autoload, object cache, cron, HTTP API)
 - `wp-project-triage` — inspect what kind of WordPress repo this is before changing tooling
 - `wp-plugin-security` — input, output, AJAX/REST, capabilities, files
-- `security-audit` — vulnerability hunting and finding validation
 
 They are vendored verbatim from upstream: never reformat or edit them in place.
 
