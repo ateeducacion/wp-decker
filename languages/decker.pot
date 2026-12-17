@@ -1731,6 +1731,9 @@ msgstr ""
 msgid "The comment date in the site date format."
 msgstr ""
 
+msgid "ID"
+msgstr ""
+
 msgid "No tasks"
 msgstr ""
 

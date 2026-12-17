@@ -78,15 +78,18 @@ class Decker_Tasks_Rest_Tools {
 	}
 
 	/**
-	 * Search tasks by title.
+	 * Search tasks by title, or by ID when the term is a task number.
+	 *
+	 * A term such as "8161" or "#8161" lists the published task with that ID
+	 * first, followed by the tasks whose title or content match the term.
 	 *
 	 * @param WP_REST_Request $request The REST request.
 	 * @return WP_REST_Response The REST response.
 	 */
 	public function search_tasks( WP_REST_Request $request ) {
-		$search_term = $request->get_param( 'search' );
+		$search_term = trim( (string) $request->get_param( 'search' ) );
 
-		if ( empty( $search_term ) ) {
+		if ( '' === $search_term ) {
 			return new WP_REST_Response(
 				array(
 					'success' => false,
@@ -96,58 +99,29 @@ class Decker_Tasks_Rest_Tools {
 			);
 		}
 
+		$task_ids = array();
+
+		if ( preg_match( '/^#?(\d+)$/', $search_term, $matches ) ) {
+			$id_match = get_post( (int) $matches[1] );
+			if ( $id_match && 'decker_task' === $id_match->post_type && 'publish' === $id_match->post_status ) {
+				$task_ids[] = $id_match->ID;
+			}
+		}
+
 		// Query tasks by title.
 		$args = array(
 			'post_type'      => 'decker_task',
 			'post_status'    => array( 'publish' ),
-			's'              => $search_term,
+			's'              => ltrim( $search_term, '#' ),
 			'posts_per_page' => 20,
 			'orderby'        => 'relevance',
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
 		);
 
-		$query = new WP_Query( $args );
-		$tasks = array();
-
-		if ( $query->have_posts() ) {
-			while ( $query->have_posts() ) {
-				$query->the_post();
-				$task_id = get_the_ID();
-
-				// Get board information.
-				$boards      = wp_get_post_terms( $task_id, 'decker_board' );
-				$board_name  = ! empty( $boards ) ? $boards[0]->name : __( 'No Board', 'decker' );
-				$board_slug  = ! empty( $boards ) ? $boards[0]->slug : '';
-
-				// Get stack information.
-				$stack = get_post_meta( $task_id, 'stack', true );
-				$stack_label = '';
-				switch ( $stack ) {
-					case 'to-do':
-						$stack_label = __( 'To-Do', 'decker' );
-						break;
-					case 'in-progress':
-						$stack_label = __( 'In Progress', 'decker' );
-						break;
-					case 'done':
-						$stack_label = __( 'Done', 'decker' );
-						break;
-					default:
-						$stack_label = __( 'Unknown', 'decker' );
-						break;
-				}
-
-				$tasks[] = array(
-					'id'          => $task_id,
-					'title'       => get_the_title(),
-					'board'       => $board_name,
-					'board_slug'  => $board_slug,
-					'stack'       => $stack,
-					'stack_label' => $stack_label,
-					'url'         => get_permalink( $task_id ),
-				);
-			}
-			wp_reset_postdata();
-		}
+		$query    = new WP_Query( $args );
+		$task_ids = array_slice( array_unique( array_merge( $task_ids, array_map( 'intval', $query->posts ) ) ), 0, 20 );
+		$tasks    = array_map( array( $this, 'format_search_result' ), $task_ids );
 
 		return new WP_REST_Response(
 			array(
@@ -155,6 +129,46 @@ class Decker_Tasks_Rest_Tools {
 				'tasks'   => $tasks,
 			),
 			200
+		);
+	}
+
+	/**
+	 * Build the search result entry for a task.
+	 *
+	 * @param int $task_id The task ID.
+	 * @return array The search result entry.
+	 */
+	private function format_search_result( $task_id ) {
+		// Get board information.
+		$boards     = wp_get_post_terms( $task_id, 'decker_board' );
+		$board_name = ! empty( $boards ) ? $boards[0]->name : __( 'No Board', 'decker' );
+		$board_slug = ! empty( $boards ) ? $boards[0]->slug : '';
+
+		// Get stack information.
+		$stack = get_post_meta( $task_id, 'stack', true );
+		switch ( $stack ) {
+			case 'to-do':
+				$stack_label = __( 'To-Do', 'decker' );
+				break;
+			case 'in-progress':
+				$stack_label = __( 'In Progress', 'decker' );
+				break;
+			case 'done':
+				$stack_label = __( 'Done', 'decker' );
+				break;
+			default:
+				$stack_label = __( 'Unknown', 'decker' );
+				break;
+		}
+
+		return array(
+			'id'          => $task_id,
+			'title'       => get_the_title( $task_id ),
+			'board'       => $board_name,
+			'board_slug'  => $board_slug,
+			'stack'       => $stack,
+			'stack_label' => $stack_label,
+			'url'         => get_permalink( $task_id ),
 		);
 	}
 
