@@ -60,6 +60,7 @@ const constants = source.match( /^\tconst TABLE_[A-Z_]+ = .+$/gm ).join( '\n' );
 function renderTable() {
 	document.body.innerHTML = `
 		<table id="tablaTareas"><thead><tr>
+			<th class="c-id"></th>
 			<th class="c-priority"></th>
 			<th class="c-board"></th>
 			<th class="c-stack"></th>
@@ -168,8 +169,8 @@ describe( 'task list table preferences', () => {
 
 	test( 'restores the order and page length of the view being opened', () => {
 		store( {
-			my: { order: [ [ 1, 'asc' ] ], length: 100 },
-			archived: { order: [ [ 3, 'asc' ] ], length: 25 },
+			my: { layout: 2, order: [ [ 1, 'asc' ] ], length: 100 },
+			archived: { layout: 2, order: [ [ 3, 'asc' ] ], length: 25 },
 		} );
 
 		const { options } = setupTable( '', 'my' );
@@ -178,23 +179,42 @@ describe( 'task list table preferences', () => {
 		expect( options.pageLength ).toBe( 100 );
 	} );
 
+	test( 'shifts an order stored before the ID column existed', () => {
+		// Layout 1 had no ID column: its column 0 (priority) is now column 1.
+		store( { my: { order: [ [ 0, 'desc' ], [ 6, 'asc' ] ], length: 25 } } );
+
+		const { options } = setupTable( '', 'my' );
+
+		expect( options.order ).toEqual( [ [ 1, 'desc' ], [ 7, 'asc' ] ] );
+		expect( options.pageLength ).toBe( 25 );
+	} );
+
+	test( 'drops a legacy order that lands on an unsortable column', () => {
+		// Column 7 of layout 1 (actions) becomes column 8, still unsortable.
+		store( { my: { order: [ [ 7, 'asc' ] ] } } );
+
+		const { options } = setupTable( '', 'my' );
+
+		expect( options.order ).toEqual( [ [ 1, 'desc' ] ] );
+	} );
+
 	test( 'does not inherit the order of a sibling view', () => {
-		store( { my: { order: [ [ 1, 'asc' ] ], length: 100 } } );
+		store( { my: { layout: 2, order: [ [ 1, 'asc' ] ], length: 100 } } );
 
 		const { options } = setupTable( '', 'archived' );
 
-		expect( options.order ).toEqual( [ [ 0, 'desc' ] ] );
+		expect( options.order ).toEqual( [ [ 1, 'desc' ] ] );
 		expect( options.pageLength ).toBe( 50 );
 	} );
 
 	test( 'treats the task list with no type as active', () => {
 		// The untyped list and Active Tasks load the same published tasks, so
 		// they are one logical view and share one preference.
-		store( { active: { order: [ [ 6, 'desc' ] ], length: 200 } } );
+		store( { active: { layout: 2, order: [ [ 7, 'desc' ] ], length: 200 } } );
 
 		const { options } = setupTable();
 
-		expect( options.order ).toEqual( [ [ 6, 'desc' ] ] );
+		expect( options.order ).toEqual( [ [ 7, 'desc' ] ] );
 		expect( options.pageLength ).toBe( 200 );
 	} );
 
@@ -208,7 +228,7 @@ describe( 'task list table preferences', () => {
 	test( 'keeps the defaults when nothing was stored yet', () => {
 		const { options } = setupTable( '', 'my' );
 
-		expect( options.order ).toEqual( [ [ 0, 'desc' ] ] );
+		expect( options.order ).toEqual( [ [ 1, 'desc' ] ] );
 		expect( options.pageLength ).toBe( 50 );
 	} );
 
@@ -221,26 +241,26 @@ describe( 'task list table preferences', () => {
 		handlers[ 'order.dt' ]();
 
 		expect( stored() ).toEqual( {
-			my: { order: [ [ 3, 'asc' ] ], length: 200 },
+			my: { layout: 2, order: [ [ 3, 'asc' ] ], length: 200 },
 		} );
 	} );
 
 	test( 'leaves the other views alone when storing', () => {
-		store( { archived: { order: [ [ 3, 'asc' ] ], length: 25 } } );
+		store( { archived: { layout: 2, order: [ [ 3, 'asc' ] ], length: 25 } } );
 
 		const { handlers } = setupTable( '', 'my' );
 		handlers[ 'order.dt' ]();
 
 		expect( stored() ).toEqual( {
-			archived: { order: [ [ 3, 'asc' ] ], length: 25 },
-			my: { order: [ [ 3, 'asc' ] ], length: 200 },
+			archived: { layout: 2, order: [ [ 3, 'asc' ] ], length: 25 },
+			my: { layout: 2, order: [ [ 3, 'asc' ] ], length: 200 },
 		} );
 	} );
 
 	test( 'ignores a type that is not one of the task views', () => {
 		const { options, handlers } = setupTable( '', 'bogus' );
 
-		expect( options.order ).toEqual( [ [ 0, 'desc' ] ] );
+		expect( options.order ).toEqual( [ [ 1, 'desc' ] ] );
 
 		handlers[ 'order.dt' ]();
 
@@ -254,20 +274,20 @@ describe( 'task list table preferences', () => {
 		[ 'a flat legacy value', JSON.stringify( { order: [ [ 1, 'asc' ] ] } ) ],
 		[
 			'an unknown column',
-			JSON.stringify( { my: { order: [ [ 42, 'asc' ] ] } } ),
+			JSON.stringify( { my: { layout: 2, order: [ [ 42, 'asc' ] ] } } ),
 		],
 		[
 			'an unknown direction',
-			JSON.stringify( { my: { order: [ [ 1, 'up' ] ] } } ),
+			JSON.stringify( { my: { layout: 2, order: [ [ 1, 'up' ] ] } } ),
 		],
 		[
 			'a column the table does not sort',
-			JSON.stringify( { my: { order: [ [ 4, 'asc' ] ] } } ),
+			JSON.stringify( { my: { layout: 2, order: [ [ 5, 'asc' ] ] } } ),
 		],
 		[
 			'a column the table does not sort, second in the order',
 			JSON.stringify( {
-				my: { order: [ [ 1, 'asc' ], [ 7, 'desc' ] ] },
+				my: { layout: 2, order: [ [ 1, 'asc' ], [ 8, 'desc' ] ] },
 			} ),
 		],
 		[
@@ -279,7 +299,7 @@ describe( 'task list table preferences', () => {
 
 		const { options } = setupTable( '', 'my' );
 
-		expect( options.order ).toEqual( [ [ 0, 'desc' ] ] );
+		expect( options.order ).toEqual( [ [ 1, 'desc' ] ] );
 		expect( options.pageLength ).toBe( 50 );
 	} );
 
@@ -297,7 +317,7 @@ describe( 'task list table preferences', () => {
 
 		const { options, handlers } = setupTable( '', 'my' );
 
-		expect( options.order ).toEqual( [ [ 0, 'desc' ] ] );
+		expect( options.order ).toEqual( [ [ 1, 'desc' ] ] );
 		expect( () => handlers[ 'order.dt' ]() ).not.toThrow();
 
 		getter.mockRestore();
@@ -310,6 +330,7 @@ describe( 'task list table preferences', () => {
 		handlers[ 'length.dt' ]();
 
 		expect( Object.keys( stored().my ).sort() ).toEqual( [
+			'layout',
 			'length',
 			'order',
 		] );
@@ -321,12 +342,12 @@ describe( 'task list table preferences', () => {
 			( definition ) => definition.orderable === false
 		).targets;
 
-		expect( unorderable ).toEqual( [ 4, 7 ] );
+		expect( unorderable ).toEqual( [ 5, 8 ] );
 	} );
 
 	test( 'still applies the board filter coming from the URL', () => {
 		const { searches } = setupTable( 'ATedu', 'my' );
 
-		expect( searches ).toEqual( [ { index: 1, value: 'ATedu' } ] );
+		expect( searches ).toEqual( [ { index: 2, value: 'ATedu' } ] );
 	} );
 } );

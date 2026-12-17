@@ -61,13 +61,10 @@ convert one layout into the other by hand.
 | `wp-performance` | Profiling or improving backend performance |
 | `wp-project-triage` | Inspecting what kind of WordPress repo this is before changing tooling |
 | `wp-plugin-security` | Writing or reviewing code that handles input, output, AJAX/REST, capabilities or files |
-| `security-audit` | Hunting vulnerabilities and validating findings |
 
 The WordPress ones come from [`WordPress/agent-skills`](https://github.com/WordPress/agent-skills)
 (GPL-2.0-or-later); `wp-plugin-security` from
-[`fernandotellado/ai-skills`](https://github.com/fernandotellado/ai-skills);
-`security-audit` from
-[`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill).
+[`fernandotellado/ai-skills`](https://github.com/fernandotellado/ai-skills).
 
 All of them are vendored verbatim. Do not reformat or patch them locally —
 `gh skill update` is how they stay current.

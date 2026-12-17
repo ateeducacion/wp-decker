@@ -7,7 +7,8 @@ metadata:
     github-path: wp-plugin-security
     github-ref: refs/heads/main
     github-repo: https://github.com/fernandotellado/ai-skills
-    github-tree-sha: 95666b576c25d17d161e31bdd728eae35e2f6394
+    github-repo-id: "1156594766"
+    github-tree-sha: 6d0d5e0584d76c70a7c9d0ea000cd6c87c4ecfe6
     version: "1.3"
 name: wp-plugin-security
 ---

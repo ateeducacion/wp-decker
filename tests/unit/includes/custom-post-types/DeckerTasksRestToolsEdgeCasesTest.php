@@ -109,6 +109,80 @@ class DeckerTasksRestToolsEdgeCasesTest extends Decker_Test_Base {
 	}
 
 	/**
+	 * A numeric term, with or without a leading hash, finds the task with that ID
+	 * first even when its title does not contain the number.
+	 */
+	public function test_search_by_numeric_id_returns_that_task_first() {
+		$task_id = self::factory()->task->create(
+			array(
+				'post_title' => 'Task Without Digits',
+				'board'      => $this->board_id,
+			)
+		);
+
+		foreach ( array( (string) $task_id, '#' . $task_id, ' ' . $task_id . ' ' ) as $term ) {
+			$response = $this->dispatch( 'GET', '/decker/v1/tasks/search', array( 'search' => $term ) );
+
+			$this->assertSame( 200, $response->get_status() );
+			$tasks = $response->get_data()['tasks'];
+			$this->assertNotEmpty( $tasks, "Term '$term' finds the task." );
+			$this->assertSame( $task_id, $tasks[0]['id'] );
+			$this->assertSame( 'Tools Board', $tasks[0]['board'] );
+			$this->assertCount( 1, wp_list_filter( $tasks, array( 'id' => $task_id ) ), 'The task is listed once.' );
+		}
+	}
+
+	/**
+	 * A numeric term that matches both an ID and titles lists the ID match once,
+	 * ahead of the title matches.
+	 */
+	public function test_search_by_id_keeps_title_matches_without_duplicates() {
+		$target_id = self::factory()->task->create(
+			array(
+				'post_title' => 'Target Task',
+				'board'      => $this->board_id,
+			)
+		);
+		$title_id  = self::factory()->task->create(
+			array(
+				'post_title' => 'Mentions ' . $target_id . ' in the title',
+				'board'      => $this->board_id,
+			)
+		);
+
+		$response = $this->dispatch( 'GET', '/decker/v1/tasks/search', array( 'search' => (string) $target_id ) );
+		$ids      = wp_list_pluck( $response->get_data()['tasks'], 'id' );
+
+		$this->assertSame( $target_id, $ids[0] );
+		$this->assertContains( $title_id, $ids );
+		$this->assertSame( array_values( array_unique( $ids ) ), $ids );
+	}
+
+	/**
+	 * IDs of other post types or of unpublished tasks are not exposed.
+	 */
+	public function test_search_by_id_ignores_non_task_and_unpublished_posts() {
+		$page_id     = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$archived_id = self::factory()->task->create(
+			array(
+				'post_title' => 'Archived Task',
+				'board'      => $this->board_id,
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $archived_id,
+				'post_status' => 'archived',
+			)
+		);
+
+		foreach ( array( $page_id, $archived_id ) as $id ) {
+			$response = $this->dispatch( 'GET', '/decker/v1/tasks/search', array( 'search' => (string) $id ) );
+			$this->assertNotContains( $id, wp_list_pluck( $response->get_data()['tasks'], 'id' ) );
+		}
+	}
+
+	/**
 	 * A task with no board falls back to the "No Board" label in search results.
 	 */
 	public function test_search_result_without_a_board_falls_back_to_no_board() {
