@@ -212,7 +212,7 @@
 					class="list-group-item list-group-item-action search-result-item" 
 					data-index="${index}">
 					<div class="d-flex w-100 justify-content-between align-items-center">
-						<h6 class="mb-1">${escapeHtml(task.title)}</h6>
+						<h6 class="mb-1"><span class="text-muted fw-normal">#${escapeHtml(String(task.id))}</span> ${escapeHtml(task.title)}</h6>
 						<small class="text-muted">${escapeHtml(task.stack_label)}</small>
 					</div>
 					<small class="text-muted">

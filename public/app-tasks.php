@@ -116,35 +116,41 @@ table#tablaTareas td {
 	   word-break: break-word; /* Breaks long words to prevent overflow */
 }
 
-/* Description column - allow more space and wrapping */
-table#tablaTareas td:nth-child(4) {
-	white-space: normal;
-	word-wrap: break-word;
+/* ID column - compact display */
+table#tablaTareas td:nth-child(1) {
+	white-space: nowrap;
+	text-align: end;
 }
 
-/* Labels/Tags column - allow wrapping for better display */
+/* Description column - allow more space and wrapping */
 table#tablaTareas td:nth-child(5) {
 	white-space: normal;
 	word-wrap: break-word;
 }
 
+/* Labels/Tags column - allow wrapping for better display */
+table#tablaTareas td:nth-child(6) {
+	white-space: normal;
+	word-wrap: break-word;
+}
+
 /* Stack column - compact display */
-table#tablaTareas td:nth-child(3) {
+table#tablaTareas td:nth-child(4) {
 	white-space: nowrap;
 }
 
 /* Priority column - compact display */
-table#tablaTareas td:nth-child(1) {
+table#tablaTareas td:nth-child(2) {
 	white-space: nowrap;
 	text-align: center;
 }
 
 /* People column - compact display */
-table#tablaTareas td:nth-child(6) {
+table#tablaTareas td:nth-child(7) {
 	white-space: nowrap;
 }
 
-table#tablaTareas td:nth-child(6) .avatar-group {
+table#tablaTareas td:nth-child(7) .avatar-group {
 	display: inline-flex;
 	flex-wrap: nowrap;
 	align-items: center;
@@ -229,6 +235,7 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 											<table id="tablaTareas" class="table table-striped table-bordered dataTable no-footer dt-responsive nowrap w-100" aria-describedby="tablaTareas_info">
 												<thead>
 													<tr>
+														<th class="c-id"><?php esc_html_e( 'ID', 'decker' ); ?></th>
 														<th class="c-priority"><?php esc_html_e( 'P.', 'decker' ); ?></th>
 														<th class="c-board"><?php esc_html_e( 'Board', 'decker' ); ?></th>
 														<th class="c-stack"><?php esc_html_e( 'C.', 'decker' ); ?></th>
@@ -267,6 +274,9 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 												foreach ( $tasks as $task ) {
 													$card_renderer = new Decker_Task_Card_Renderer( $task );
 													echo '<tr class="task">';
+
+													// Task ID, so a task can be found by the number people quote.
+													echo '<td data-order="' . esc_attr( $task->ID ) . '">' . esc_html( $task->ID ) . '</td>';
 
 													// Task max priority.
 													echo '<td>' . ( $task->max_priority ? '🔥' : '' ) . '</td>';
@@ -396,7 +406,7 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 	// (mark for today, archive, clone, save) reloads the page, so the sort the
 	// user picked has to outlive the DataTable instance.
 	const TABLE_PREFERENCES_KEY = 'decker.tasks.tablePreferences';
-	const TABLE_DEFAULT_ORDER = [[0, 'desc']];
+	const TABLE_DEFAULT_ORDER = [[1, 'desc']];
 	const TABLE_DEFAULT_LENGTH = 50;
 	const TABLE_LENGTHS = [25, 50, 100, 200, -1];
 	// Preferences are kept per view, not per page: the three task lists share
@@ -410,7 +420,10 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 	const TABLE_VIEWS = ['active', 'my', 'archived'];
 	// Columns the table refuses to sort by, shared with its columnDefs below so
 	// stored preferences and the table cannot disagree about them.
-	const TABLE_UNORDERABLE_COLUMNS = [4, 7];
+	const TABLE_UNORDERABLE_COLUMNS = [5, 8];
+	// Column layout the stored orders refer to. Layout 1 had no ID column in
+	// front, so its column indexes are shifted by one when read back.
+	const TABLE_LAYOUT = 2;
 
 	/**
 	 * Resolve the task view being displayed, the way the page itself does.
@@ -451,8 +464,14 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 		}
 
 		const columns = document.querySelectorAll('#tablaTareas thead th').length;
-		const valid = Array.isArray(stored.order) && stored.order.length > 0 &&
-			stored.order.every(function (rule) {
+		let order = stored.order;
+		if (stored.layout !== TABLE_LAYOUT && Array.isArray(order)) {
+			order = order.map(function (rule) {
+				return Array.isArray(rule) && Number.isInteger(rule[0]) ? [rule[0] + 1, rule[1]] : rule;
+			});
+		}
+		const valid = Array.isArray(order) && order.length > 0 &&
+			order.every(function (rule) {
 				return Array.isArray(rule) && Number.isInteger(rule[0]) &&
 					rule[0] >= 0 && rule[0] < columns &&
 					!TABLE_UNORDERABLE_COLUMNS.includes(rule[0]) &&
@@ -460,7 +479,7 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 			});
 
 		return {
-			order: valid ? stored.order : undefined,
+			order: valid ? order : undefined,
 			length: TABLE_LENGTHS.includes(stored.length) ? stored.length : undefined,
 		};
 	}
@@ -477,6 +496,7 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 	function writeTablePreferences(view, table) {
 		const preferences = readAllTablePreferences();
 		preferences[view] = {
+			layout: TABLE_LAYOUT,
 			order: table.order(),
 			length: table.page.len(),
 		};
@@ -505,9 +525,9 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 						config: {
 							depthLimit: 2,
 							searchBuilder: {
-								columns: [1, 2, 3, 4, 5],
+								columns: [2, 3, 4, 5, 6],
 							},
-							columns: [1, 2, 3, 4, 5],
+							columns: [2, 3, 4, 5, 6],
 						},
 					},
 					{
@@ -533,10 +553,10 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 						searchPanes: {
 							show: false,
 						},
-						targets: [1, 6], // Columns for which SearchPanes is disabled
+						targets: [2, 7], // Columns for which SearchPanes is disabled
 					},
 					{
-						targets: 2, // Columna 3
+						targets: 3, // Stack column
 						searchBuilder: {
 							disable: true
 						}
@@ -546,29 +566,33 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 						orderable: false
 					},
 					{
-						targets: 6, // due-date column
+						targets: 7, // due-date column
 						type: 'date',
 					},
 					// Column width adjustments for better distribution
 					// Explicit widths for key columns; remaining columns auto-size
 					{
-						targets: 0, // Priority column
-						width: '3%'
-					},
-					{
-						targets: 2, // Stack column
+						targets: 0, // ID column
 						width: '4%'
 					},
 					{
-						targets: 3, // Description column (0-indexed: P., Board, Stack, Description)
+						targets: 1, // Priority column
+						width: '3%'
+					},
+					{
+						targets: 3, // Stack column
+						width: '4%'
+					},
+					{
+						targets: 4, // Description column (0-indexed: ID, P., Board, Stack, Description)
 						width: '30%'
 					},
 					{
-						targets: 4, // Tags/Labels column
+						targets: 5, // Tags/Labels column
 						width: '15%'
 					},
 					{
-						targets: 5, // People column width
+						targets: 6, // People column width
 						width: '10%'
 					}
 				],
@@ -588,7 +612,7 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 					
 					// Apply initial filter if it exists
 					if (initialBoard) {
-						tablaElement.column(1).search(initialBoard).draw();
+						tablaElement.column(2).search(initialBoard).draw();
 					}
 				}
 			});
@@ -601,7 +625,7 @@ table#tablaTareas td:nth-child(6) .avatar-group {
 			// Filter by board using combobox
 			jQuery('#boardFilter').on('change', function () {
 				const boardValue = this.value;
-				tablaElement.column(1).search(boardValue).draw();
+				tablaElement.column(2).search(boardValue).draw();
 				// Update URL with the new filter
 				updateUrlWithFilters(boardValue);
 			});
