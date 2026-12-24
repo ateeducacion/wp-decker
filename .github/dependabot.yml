@@ -51,3 +51,8 @@ updates:
           - "vite"
           - "vitest"
           - "@vitest/*"
+      # The Stryker runners pin an exact peer version of @stryker-mutator/core,
+      # so bumping them in separate PRs breaks `npm ci` with ERESOLVE.
+      stryker:
+        patterns:
+          - "@stryker-mutator/*"
